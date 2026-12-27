@@ -72,3 +72,43 @@ export function buildItemListSchema(name: string, items: Array<{ position: numbe
     })),
   };
 }
+
+export function buildArticleSchema(article: {
+  title: string;
+  description: string;
+  path: string;
+  datePublished: string;
+  dateModified: string;
+  keywords: string[];
+  section: string;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.description,
+    inLanguage: 'zh-CN',
+    articleSection: article.section,
+    keywords: article.keywords.join(', '),
+    datePublished: article.datePublished,
+    dateModified: article.dateModified,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `${SITE_ORIGIN}${article.path}`,
+    },
+    author: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${SITE_ORIGIN}/`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${SITE_ORIGIN}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_ORIGIN}/logo-mark.svg`,
+      },
+    },
+  };
+}

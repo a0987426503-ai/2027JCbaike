@@ -186,6 +186,8 @@ async function run() {
     { slug: 'provider-dalaoyun', path: '/providers/dalaoyun/' },
     { slug: 'pricing', path: '/pricing/' },
     { slug: 'articles', path: '/articles/' },
+    { slug: 'article-framework', path: '/articles/2027-airport-selection-framework/' },
+    { slug: 'article-comparison', path: '/articles/huanqiuti-vs-dalaoyun-plan-comparison/' },
     { slug: 'faq', path: '/faq/' },
     { slug: 'search', path: '/search/' },
     { slug: 'tool-calc', path: '/tools/cost-calculator/' },

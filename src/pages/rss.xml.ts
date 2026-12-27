@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { BRANDS } from '../lib/ssot';
+import { BRANDS, PUBLISHED_ARTICLES } from '../lib/ssot';
 
 const SITE = 'https://2027jichangbaike.ink';
 
@@ -24,6 +24,11 @@ export const GET: APIRoute = () => {
       link: `${SITE}/pricing/`,
       desc: '月付、年付月均、全年总量与不限时买断包账面对照。',
     },
+    ...PUBLISHED_ARTICLES.map((art) => ({
+      title: art.title,
+      link: `${SITE}/articles/${art.slug}/`,
+      desc: art.summary,
+    })),
     ...BRANDS.map((b) => ({
       title: `${b.name} 百科词条档案`,
       link: `${SITE}/providers/${b.slug}/`,
@@ -40,16 +45,16 @@ export const GET: APIRoute = () => {
     <language>zh-CN</language>
     <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml"/>
 ${items
-  .map(
-    (it) => `    <item>
+      .map(
+        (it) => `    <item>
       <title>${escapeXml(it.title)}</title>
       <link>${it.link}</link>
       <guid>${it.link}</guid>
       <description>${escapeXml(it.desc)}</description>
       <pubDate>Sun, 27 Dec 2026 05:30:00 GMT</pubDate>
     </item>`,
-  )
-  .join('\n')}
+      )
+      .join('\n')}
   </channel>
 </rss>
 `;

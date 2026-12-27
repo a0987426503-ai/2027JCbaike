@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import type { FaqItem } from '../../lib/schema';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqPageSchema } from '../../lib/seo';
+
+interface ArticleTable {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+}
+
+interface ArticleSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  table?: ArticleTable;
+  callout?: string;
+}
+
+interface ArticleLink {
+  label: string;
+  href: string;
+  note?: string;
+}
+
+interface FullArticle {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  volume: string;
+  category: string;
+  articleType: string;
+  intent: string;
+  primaryKeyword: string;
+  secondaryKeywords?: string[];
+  datePublished: string;
+  dateModified: string;
+  summary: string;
+  keyTakeaways: string[];
+  relatedBrands: string[];
+  internalLinks: ArticleLink[];
+  sections: ArticleSection[];
+  faqs: FaqItem[];
+}
+
+export function getStaticPaths() {
+  const modules = import.meta.glob('../../data/articles/*.json', { eager: true }) as Record<string, { default: FullArticle }>;
+  const articles = Object.values(modules)
+    .map((m) => m.default)
+    .sort((a, b) => a.id.localeCompare(b.id));
+
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: FullArticle;
+}
+
+const { article } = Astro.props;
+const canonicalPath = `/articles/${article.slug}/`;
+const jsonLd = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '文章目录', path: '/articles/' },
+    { name: article.title, path: canonicalPath },
+  ]),
+  buildArticleSchema({
+    title: article.title,
+    description: article.description,
+    path: canonicalPath,
+    datePublished: article.datePublished,
+    dateModified: article.dateModified,
+    keywords: [article.primaryKeyword, ...(article.secondaryKeywords || [])],
+    section: article.category,
+  }),
+  buildFaqPageSchema(article.faqs),
+];
+---
+
+<BaseLayout
+  title={`${article.title} | 2027机场百科`}
+  description={article.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '文章目录', href: '/articles/' },
+          { label: article.category },
+        ]}
+      />
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+        <span class="jcb-code">{article.volume}</span>
+        <span class="jcb-tag jcb-tag-muted">{article.category}</span>
+        <span class="jcb-small jcb-muted jcb-mono">发布 {article.datePublished}</span>
+        <span class="jcb-small jcb-muted jcb-mono">修订 {article.dateModified}</span>
+      </div>
+      <h1 style="margin-top:4px;max-width:46ch;">{article.title}</h1>
+      <p class="jcb-page-lead">{article.summary}</p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-answer-first">
+        <strong>核心提要：</strong>
+        <ul style="margin:8px 0 0 18px;padding:0;display:grid;gap:4px;">
+          {article.keyTakeaways.map((tip) => (
+            <li>{tip}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="jcb-card jcb-mb-3" aria-label="章节导航" style="padding:14px 18px;">
+        <div class="jcb-small jcb-muted" style="font-weight:600;margin-bottom:8px;">章节目录</div>
+        <nav style="display:flex;flex-wrap:wrap;gap:8px 18px;">
+          {article.sections.map((sec, idx) => (
+            <a href={`#${sec.id}`} class="jcb-small" style="font-weight:500;">
+              {idx + 1}. {sec.heading}
+            </a>
+          ))}
+          <a href="#article-faq" class="jcb-small" style="font-weight:500;">
+            {article.sections.length + 1}. 常见问题（{article.faqs.length} 条）
+          </a>
+        </nav>
+      </div>
+
+      <div class="jcb-article-body" style="display:grid;gap:24px;">
+        {article.sections.map((sec, idx) => (
+          <section id={sec.id} class="jcb-card jcb-prose" style="scroll-margin-top:88px;">
+            <span class="jcb-code" style="display:inline-block;margin-bottom:6px;">
+              §{String(idx + 1).padStart(2, '0')}
+            </span>
+            <h2 style="font-size:1.32rem;margin-top:0;margin-bottom:12px;">{sec.heading}</h2>
+
+            {sec.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+
+            {sec.bullets && sec.bullets.length > 0 && (
+              <ul style="margin:12px 0;padding-left:20px;display:grid;gap:6px;">
+                {sec.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+
+            {sec.table && (
+              <div class="jcb-table-wrap" style="margin:16px 0;">
+                <table class="jcb-table">
+                  {sec.table.caption && (
+                    <caption style="caption-side:top;text-align:left;padding:0 0 8px 0;font-size:0.86rem;color:var(--jcb-muted);">
+                      {sec.table.caption}
+                    </caption>
+                  )}
+                  <thead>
+                    <tr>
+                      {sec.table.headers.map((h) => (
+                        <th>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sec.table.rows.map((row) => (
+                      <tr>
+                        {row.map((cell) => (
+                          <td>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {sec.callout && (
+              <div
+                style="margin-top:14px;padding:12px 14px;background:var(--jcb-surface-alt, #EAF1F0);border-left:3px solid var(--jcb-accent, #0B6B73);border-radius:6px;"
+                class="jcb-small"
+              >
+                {sec.callout}
+              </div>
+            )}
+          </section>
+        ))}
+
+        {article.internalLinks && article.internalLinks.length > 0 && (
+          <section class="jcb-card" aria-label="延伸阅读与相关词条">
+            <h2 style="font-size:1.18rem;margin-top:0;margin-bottom:12px;">延伸阅读与站内工具</h2>
+            <div class="jcb-grid-2">
+              {article.internalLinks.map((lnk) => (
+                <a
+                  href={lnk.href}
+                  style="display:block;padding:10px 12px;border:1px solid var(--jcb-border);border-radius:8px;text-decoration:none;color:var(--jcb-ink);"
+                >
+                  <div style="font-weight:600;color:var(--jcb-accent);">{lnk.label} →</div>
+                  {lnk.note && <div class="jcb-small jcb-muted" style="margin-top:4px;">{lnk.note}</div>}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section id="article-faq" class="jcb-card" style="scroll-margin-top:88px;">
+          <span class="jcb-code" style="display:inline-block;margin-bottom:6px;">
+            Q&amp;A · {article.faqs.length} 条专属问答
+          </span>
+          <h2 style="font-size:1.3rem;margin-top:0;margin-bottom:14px;">围绕本篇主题的常见疑问</h2>
+          <FaqAccordion items={article.faqs} defaultOpenFirst={false} showCategoryBadge={false} />
+        </section>
+      </div>
+
+      <div style="margin-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;">
+        <a href="/articles/" class="jcb-btn jcb-btn-subtle jcb-btn-sm">← 返回文章目录</a>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="/rankings/" class="jcb-btn jcb-btn-outline jcb-btn-sm">查阅排位表</a>
+          <a href="/pricing/" class="jcb-btn jcb-btn-outline jcb-btn-sm">对比 78 档资费</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
