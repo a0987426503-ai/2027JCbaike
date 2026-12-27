@@ -3,11 +3,11 @@
   "projectName": "2027机场百科",
   "domain": "2027jichangbaike.ink",
   "canonicalOrigin": "https://2027jichangbaike.ink/",
-  "projectRoot": "D:\\公司赞助\\2027jichangbaike.ink",
+  "projectRoot": "<REDACTED_LOCAL_WORKSPACE_ROOT>",
   "phase": "TASK_03_BATCH01",
   "masterDirective": {
     "filename": "最高指令_20261223_最终交付后ZIP备份与冗余清理永久规则更新完整版.txt",
-    "localPath": "C:\\Users\\Administrator\\Desktop\\最高指令_20261223_最终交付后ZIP备份与冗余清理永久规则更新完整版.txt",
+    "localPath": "<EXTERNAL_MASTER_DIRECTIVE_PATH>",
     "bytes": 498298,
     "lines": 4312,
     "chars": 204065,
@@ -107,7 +107,7 @@
     }
   },
   "historicalCorpus": {
-    "root": "d:\\公司赞助",
+    "root": "<EXTERNAL_HISTORICAL_CORPUS_ROOT>",
     "totalSiblingDirs": 53,
     "withSrcAndDist": 48,
     "localPreviewOnly": 5,

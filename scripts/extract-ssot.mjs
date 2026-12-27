@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const MASTER_PATH = 'C:\\Users\\Administrator\\Desktop\\最高指令_20261223_最终交付后ZIP备份与冗余清理永久规则更新完整版.txt';
+const MASTER_PATH = process.env.MASTER_DIRECTIVE_PATH || '';
 const EXPECTED_SHA256 = 'CB58058055A719561B228841FF5C124F90EC59B6AA581110FB815348CD7B6C33';
 const PROJECT_ROOT = path.resolve(process.cwd());
+const CORPUS_ROOT = process.env.HISTORICAL_CORPUS_ROOT || path.dirname(PROJECT_ROOT);
 
 const OVERRIDE_AFFILIATE_URLS_20261220 = {
   jilianyun: 'https://vipmjj01.jlyvipaff.com/#/?code=jwCMOvQO',
@@ -29,8 +30,8 @@ function cleanCode(val) {
 }
 
 function parseMaster() {
-  if (!fs.existsSync(MASTER_PATH)) {
-    throw new Error(`Master directive missing: ${MASTER_PATH}`);
+  if (!MASTER_PATH || !fs.existsSync(MASTER_PATH)) {
+    throw new Error('Set MASTER_DIRECTIVE_PATH to the local master directive file.');
   }
   const raw = fs.readFileSync(MASTER_PATH);
   const sha256 = crypto.createHash('sha256').update(raw).digest('hex').toUpperCase();
@@ -283,7 +284,7 @@ function parseMaster() {
   // Check difference against recent siblings' rankings
   const siblingDiff = [];
   for (const sib of ['jiedianku2027.top', '2027tizibang.top', 'jichangxuan2027.click', '2027tiziceping.homes']) {
-    const sf = path.join('D:\\公司赞助', sib, 'src', 'data', 'rankings.lock.json');
+    const sf = path.join(CORPUS_ROOT, sib, 'src', 'data', 'rankings.lock.json');
     if (fs.existsSync(sf)) {
       try {
         const sObj = JSON.parse(fs.readFileSync(sf, 'utf8'));
@@ -299,7 +300,7 @@ function parseMaster() {
   const provenance = `# SSOT 数据来源追溯说明 — 2027机场百科
 
 - **提取时间：** 2026-12-27（TASK 01 初始化）
-- **唯一权威母版：** \`${MASTER_PATH}\`
+- **唯一权威母版：** \`最高指令_20261223_最终交付后ZIP备份与冗余清理永久规则更新完整版.txt\`（经环境变量 \`MASTER_DIRECTIVE_PATH\` 读取，不入公开源码）
 - **母版 SHA-256：** \`${sha256}\`
 - **提取方式：** 由 \`scripts/extract-ssot.mjs\` 确定性解析母版第十二部分表格，并叠加 \`2026-12-20\` 极连云/光年梯最新推广链接覆盖及 \`2026-12-21\` 环球梯唯一 8 折参考价/其余 19 家真实原价政策；**未复制任何兄弟站点品牌或套餐文件**。
 

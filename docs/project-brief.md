@@ -2,8 +2,8 @@
 
 - **项目名称：** 2027机场百科
 - **正式域名：** `https://2027jichangbaike.ink/`
-- **项目目录：** `D:\公司赞助\2027jichangbaike.ink`
-- **规则母版：** `C:\Users\Administrator\Desktop\最高指令_20261223_最终交付后ZIP备份与冗余清理永久规则更新完整版.txt`（SHA-256: `CB58058055A719561B228841FF5C124F90EC59B6AA581110FB815348CD7B6C33`）
+- **项目目录：** `<workspace>/2027jichangbaike.ink`（本地路径已脱敏）
+- **规则母版：** `最高指令_20261223_最终交付后ZIP备份与冗余清理永久规则更新完整版.txt`（SHA-256: `CB58058055A719561B228841FF5C124F90EC59B6AA581110FB815348CD7B6C33`）
 - **当前阶段：** `TASK 01`（独立站点架构、Site DNA、核心 SSOT、基础页面、交互工具、SEO/GEO/AEO 基线与全量 QA/证据交付）
 
 ## 业务定位与核心承诺
