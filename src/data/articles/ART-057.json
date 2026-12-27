@@ -1,0 +1,192 @@
+{
+  "id": "ART-057",
+  "slug": "shadowsocks-aead-legacy-boundary",
+  "title": "Shadowsocks 现代 AEAD 加密演化与历史旧算法淘汰说明",
+  "description": "回顾 Shadowsocks 从早期流密码向现代 AEAD 认证加密与 2022 规范的演进历程，说明哪些老旧算法已淘汰停用以及日常选型与兼容边界。",
+  "volume": "VOL.03",
+  "category": "基础概念解释",
+  "articleType": "基础概念解释",
+  "intent": "技术概念理解",
+  "primaryKeyword": "Shadowsocks 协议",
+  "secondaryKeywords": [
+    "SS 旧算法淘汰",
+    "Shadowsocks 2022",
+    "AEAD 加密套件",
+    "经典代理协议演进"
+  ],
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "summary": "厘清老牌 Shadowsocks 为何必须远离早年不安全的流密码、现代 AEAD 与 2022 规范到底改进了什么，以及为何如今主力转向 VLESS/Trojan。",
+  "keyTakeaways": [
+    "早年的 RC4-MD5、CFB、CTR 等非认证流密码早已因重放与篡改缺陷被主流核心淘汰，切勿再在新部署中选用。",
+    "AEAD（认证加密）在保密之外补上了完整性校验，能第一时间丢弃被中途篡改的异常报文。",
+    "在本站收录的 20 家现役品牌中，主协议已全面演进为 VLESS（及 3 家兼备 Trojan），旧式 SS 多见于存量工具或内网兼容。"
+  ],
+  "relatedBrands": [],
+  "internalLinks": [
+    {
+      "label": "协议专题百科",
+      "href": "/topics/protocols/",
+      "note": "系统浏览现代主流加密协议分工"
+    },
+    {
+      "label": "VLESS 协议原理",
+      "href": "/articles/vless-protocol-architecture-explained/",
+      "note": "理解现代轻量化架构如何接棒主力"
+    },
+    {
+      "label": "Trojan 协议特点",
+      "href": "/articles/trojan-protocol-https-camouflage/",
+      "note": "老旧设备兼顾兼容的另一条稳健选择"
+    },
+    {
+      "label": "客户端兼容矩阵",
+      "href": "/tools/client-matrix/",
+      "note": "检查各客户端支持的现役协议范围"
+    },
+    {
+      "label": "风险与避坑专题",
+      "href": "/topics/risks/",
+      "note": "辨别陈旧过时教程与安全隐患"
+    }
+  ],
+  "sections": [
+    {
+      "id": "ss-legacy-retired",
+      "heading": "为什么早年的经典加密方式被彻底扫地出门",
+      "paragraphs": [
+        "谈起 Shadowsocks，许多互联网老玩家都会感到亲切——它是普及面最广的轻量隧道工具之一。不过十余年网络攻防演进下来，它的内部加密算法经历了彻底的换代。早年老教程里随处可见的 `rc4-md5`、`aes-256-cfb`、`aes-128-ctr` 等非认证流密码，虽然当年运算轻快，却缺少一项关键能力：完整性校验。",
+        "缺少完整性校验意味着什么？中途有人哪怕把传输中的密文改掉几个比特、或者反复重放同一段历史数据包，服务端在解密阶段也很难立刻察觉并拒绝，由此衍生出重放攻击与主动特征探测漏洞。正因如此，现役 Mihomo、Xray 与 sing-box 等主流开源核心早已逐步警告甚至直接移除了这些历史旧算法。"
+      ],
+      "table": {
+        "caption": "Shadowsocks 主要算法代数与现役状态一览",
+        "headers": [
+          "算法类别",
+          "典型代表",
+          "完整性校验",
+          "现役生态态度"
+        ],
+        "rows": [
+          [
+            "早期流密码",
+            "rc4-md5 / aes-cfb / aes-ctr",
+            "无",
+            "已淘汰，新版核心陆续移除，禁止新用"
+          ],
+          [
+            "经典 AEAD",
+            "aes-256-gcm / chacha20-ietf-poly1305",
+            "具备",
+            "安全底线达标，常见于旧系统兼容"
+          ],
+          [
+            "SS-2022 新规范",
+            "2022-blake3-aes-128-gcm 等",
+            "强认证+防重放",
+            "安全设计现代，需较新客户端支持"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ss-aead-and-2022",
+      "heading": "AEAD 与 Shadowsocks 2022 补上了哪两块短板",
+      "paragraphs": [
+        "AEAD 中文通常译作「带关联数据的认证加密」，它就像给密文贴上了一张不可伪造的封条：接收端解封前先验封条，哪怕只有一位数据被人动过手脚，整个包就会被直接静默扔掉，彻底堵死了篡改试探的路子。其中硬件支持 AES 指令集的桌面电脑通常运行 `aes-256-gcm` 极快，没有专用指令集的老手机则更青睐 `chacha20-ietf-poly1305`。",
+        "随后的 Shadowsocks 2022 规范又往前迈了一步：引入更严谨的密钥派生（Base64 固定长度密钥）、更完整的消息防重放窗口以及更清晰的协议头结构。但代价是它对旧版软件并不兼容，且在公网裸奔时缺乏像标准 HTTPS 那样天然的网页外观特征，因此在公开机场服务中的占比逐渐让位给了 VLESS 与 Trojan。"
+      ],
+      "bullets": [
+        "看到网传教程还在教你手填 `rc4-md5` 或 `table` 混淆，基本可以直接判定为过时多年、切勿照抄。",
+        "SS-2022 的密钥通常是固定字节长度的随机 Base64 字符串，并非人类随意起名的简短英文密码。",
+        "如果你正在使用本站收录的 20 家现役品牌，全线均为 VLESS 主栈（部分兼备 Trojan），无需手动折腾老 SS 算法。"
+      ]
+    },
+    {
+      "id": "ss-migration-path",
+      "heading": "仍握有老 SS 设备时的务实过渡建议",
+      "paragraphs": [
+        "倘若你家里某台多年老古董路由插件或极早期的电视盒子确实只认识传统 Shadowsocks，也不必立刻把硬件扔进垃圾桶——只要确认服务端和客户端至少使用 `aes-256-gcm` 或 `chacha20-ietf-poly1305` 这类现代 AEAD 套件、并且只跑在可信内网或加密中转之后，依然可以完成临时衔接。但从长远维护与新服务商适配看，尽早升级到支持 VLESS/Trojan 的活跃开源核心才是最省力的方向。"
+      ],
+      "callout": "千万不要把「算法名称听着眼熟」等同于安全。判断一套加密方案是否还能用，首先看它是否具备 AEAD 认证校验能力，其次看项目维护者有没有发出淘汰警告。"
+    },
+    {
+      "id": "ss-protocol-landscape",
+      "heading": "放眼今日机场生态中的协议位置",
+      "paragraphs": [
+        "协议演进从来不是谁绝对碾压谁，而是根据网络环境不断取舍。Shadowsocks 用极简理念教会了大众轻量化加密隧道的价值；而当下的主力服务商转向 VLESS 和 Trojan，则是为了在更贴近标准 TLS 通信、减少冗余运算与方便跨平台统一调度之间找到新的平衡点。"
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "id": "art-057-faq-01",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "早年教程里常用的 aes-256-cfb 加密方式现在还能继续用吗？",
+      "answer": "已经不建议继续使用。CFB 属于早期非认证流密码，缺少报文完整性校验能力，无法有效抵御主动篡改与重放探测，近年来已被各大主流开源客户端核心陆续标记淘汰甚至彻底移除。新配置应至少升级至 AEAD 级别或转向 VLESS/Trojan。"
+    },
+    {
+      "id": "art-057-faq-02",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "AEAD 里的 aes-256-gcm 和 chacha20-ietf-poly1305 应该怎么选？",
+      "answer": "两者的安全强度在日常场景下均完全达标，主要差别在硬件运行效率。现代桌面电脑、主流手机和带 AES 硬件指令集的路由芯片更适合 `aes-256-gcm`；而缺少硬件加速指令集的老旧低配路由器或古董设备运行 `chacha20-ietf-poly1305` 往往更轻松。"
+    },
+    {
+      "id": "art-057-faq-03",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "为什么新版客户端导入某些老旧 Shadowsocks 节点会提示不支持该算法？",
+      "answer": "因为安全社区已经正式淘汰了早期的 `rc4-md5`、`table`、`bf-cfb` 等弱安全旧算法，新版 Mihomo、sing-box 与 Xray 核心为了防止用户误用脆弱方案，默认不再保留它们的解析器。遇此报错应更换协议或更新服务端配置。"
+    },
+    {
+      "id": "art-057-faq-04",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "Shadowsocks 2022 为什么不能直接填自己习惯的简单英文密码？",
+      "answer": "2022 规范摒弃了早期随意取短口令再做弱派生的做法，强制要求使用符合加密长度标准的随机 Base64 密钥（例如 16 字节或 32 字节），从源头杜绝弱密码被暴力猜解。同时它的防重放窗口与协议头也全部经过了重构。"
+    },
+    {
+      "id": "art-057-faq-05",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "既然 AEAD 已经挺安全了，为什么现在 20 家核心品牌大多改用 VLESS？",
+      "answer": "除了保密性之外，服务商还非常看重外层特征与统一调度成本。VLESS 搭配标准 TLS 或 Reality 可以直接复用主流网页加密生态、避免双重加密浪费，并且对多地区中转与现代图形客户端的兼容管理更加规整清晰。"
+    },
+    {
+      "id": "art-057-faq-06",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "什么是 Shadowsocks 的「重放风险」，AEAD 真的能防住吗？",
+      "answer": "重放是指外界把此前截获的一段合法密文原样再发给服务器，试探服务端会不会产生特定响应特征。早期流密码缺乏防线容易暴露；现代 AEAD 结合时间/随机数校验（尤其 SS-2022 的严格时间戳窗口）能在第一时间识别并静默丢弃重复旧包。"
+    },
+    {
+      "id": "art-057-faq-07",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "使用 SS-2022 节点对电脑或手机系统时间准确性有要求吗？",
+      "answer": "有明确要求。SS-2022 引入了带时间戳的防重放校验机制，如果客户端设备时钟与实际网络标准时间偏差过大（通常超过几十秒），合法握手包也会被服务端误判成过期重放而直接抛弃。保持系统自动对时开启是基本前提。"
+    },
+    {
+      "id": "art-057-faq-08",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "普通家庭用户在选购 2027 年机场订阅时还要专门找 Shadowsocks 吗？",
+      "answer": "除非你必须照顾某台无法升级软件的陈旧专属硬件，否则完全没必要执着于寻找纯 Shadowsocks 服务。当下使用持续维护的现代客户端配合 VLESS 或 Trojan，在兼容性、安全规范与生态更新上都更加从容省心。"
+    },
+    {
+      "id": "art-057-faq-09",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "Shadowsocks 原先常搭配的 OBFS 简单混淆插件现在还推荐开吗？",
+      "answer": "不推荐在新部署中依赖早年简单的 HTTP/TLS 插件混淆。那些静态拼凑特征的旧插件早已无法满足现代网络环境的规范要求，而且徒增报错概率；如需更自然的加密传输外观，直接选择标准 TLS 体系下的 Trojan 或 VLESS 更为可靠。"
+    },
+    {
+      "id": "art-057-faq-10",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "如何快速判断自己手里的一份老教程有没有过期？",
+      "answer": "看三个显眼信号即可：一是文中是否还在推荐 `rc4-md5` 或 `aes-cfb` 等淘汰加密法；二是推荐的客户端是不是早已停更数年的老 Shadowsocks 原版或归档老 Clash；三是教程有没有完全忽略 TLS 校验、核心版本与时间同步前提。"
+    }
+  ]
+}

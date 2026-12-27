@@ -1,0 +1,198 @@
+{
+  "id": "ART-056",
+  "slug": "hysteria2-udp-congestion-control",
+  "title": "Hysteria 2 基于 QUIC/UDP 的传输特性与限速环境注意事项",
+  "description": "通俗解读 Hysteria 2 如何借助 QUIC/UDP 与拥塞控制算法改善高丢包链路体验，同时说明它在运营商 UDP 限速与企业网中的常见限制。",
+  "volume": "VOL.03",
+  "category": "基础概念解释",
+  "articleType": "基础概念解释",
+  "intent": "技术概念理解",
+  "primaryKeyword": "Hysteria 2 协议",
+  "secondaryKeywords": [
+    "QUIC UDP 代理原理",
+    "运营商 UDP 限速",
+    "Hysteria 2 拥塞控制",
+    "高丢包链路协议"
+  ],
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "summary": "剖析 Hysteria 2 在弱网丢包场景中的设计取舍，帮助读者理性识别 UDP 限速环境、端口跳跃参数与带宽声明风险。",
+  "keyTakeaways": [
+    "Hysteria 2 基于 QUIC（UDP 之上）运行，天生减少队头阻塞并在丢包偏高的跨海直连链路中颇具韧性。",
+    "它高度依赖可用 UDP 通道：遇到企业防火墙封锁 UDP 或本地宽带晚高峰对 UDP 限速时，体验反而可能骤降。",
+    "在带宽设定上务必贴合自己真实宽带上限填写，盲目夸大数值会加剧拥塞与重传，甚至引发入口端流控保护。"
+  ],
+  "relatedBrands": [],
+  "internalLinks": [
+    {
+      "label": "协议专题百科",
+      "href": "/topics/protocols/",
+      "note": "对比 TCP 系与 UDP 系代理协议的定位差别"
+    },
+    {
+      "label": "UDP 转发要求",
+      "href": "/articles/udp-forwarding-for-gaming-and-voice/",
+      "note": "了解语音通话、游戏与 QUIC 对 UDP 的需求"
+    },
+    {
+      "label": "抖动丢包与首包延迟",
+      "href": "/articles/jitter-packet-loss-and-ttfb/",
+      "note": "看懂峰值带宽以外的真实传输质量指标"
+    },
+    {
+      "label": "IEPL 专线定位",
+      "href": "/articles/iepl-ethernet-private-line-explained/",
+      "note": "比较协议层补偿与物理专线架构的成本差异"
+    },
+    {
+      "label": "客户端兼容矩阵",
+      "href": "/tools/client-matrix/",
+      "note": "查看支持 Hysteria 2 的现代内核与工具"
+    }
+  ],
+  "sections": [
+    {
+      "id": "hy2-quic-basis",
+      "heading": "为什么基于 QUIC/UDP 能缓解高丢包卡顿",
+      "paragraphs": [
+        "传统 TCP 协议在局域网或优质专线上表现极为稳健，可一旦遇到跨境公网晚高峰丢包，它自带的保守退让机制很容易把吞吐急剧拉低——哪怕只丢了几个数据包，后续整条连接都得停下来等重传确认（也就是所谓的队头阻塞）。",
+        "Hysteria 2 选择建立在现代 QUIC 传输协议之上（底层运行于 UDP）。QUIC 将多个数据流彼此独立开来，单个流丢包不会拖累其他流继续往前走；同时它自带更贴近现代互联网的握手流程与可调节拥塞控制算法（如 Brutal 思路），能够在高延迟、偶发丢包的弱质公网链路上维持更积极的发送节奏。"
+      ],
+      "table": {
+        "caption": "Hysteria 2（UDP/QUIC）与常见 TCP/TLS 协议的特性对照",
+        "headers": [
+          "对比项",
+          "Hysteria 2（QUIC/UDP）",
+          "VLESS / Trojan（常规 TCP+TLS）"
+        ],
+        "rows": [
+          [
+            "传输承载",
+            "UDP 之上的 QUIC",
+            "传统 TCP"
+          ],
+          [
+            "高丢包弱网表现",
+            "韧性更强，队头阻塞影响小",
+            "丢包率升高时易出现吞吐骤降"
+          ],
+          [
+            "企业/校园网兼容",
+            "易受 UDP 阻断或严格限制",
+            "走常见 443 TCP 端口，通行率高"
+          ],
+          [
+            "运营商 QoS 敏感度",
+            "晚高峰部分地区易遇 UDP 限速",
+            "通常受专项 UDP 限速影响较小"
+          ],
+          [
+            "最适宜环境",
+            "家庭宽带直连跨海弱链路备选",
+            "专线/中转主力与办公受限网络"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hy2-udp-throttling",
+      "heading": "现实里的硬约束：UDP 限速与防火墙封锁",
+      "paragraphs": [
+        "正因为 UDP 协议长期被部分下载工具和视频推流高频占用，许多地区的家用宽带、酒店 Wi-Fi 以及公司办公网会在路由网关层面施加严格的 UDP 策略：轻则在晚高峰对大流量 UDP 包做大幅降速或丢弃（俗称 QoS 限速），重则干脆只放行 DNS 所需的 53 端口 UDP、拦截其余一切外部 UDP 会话。",
+        "这就是为什么 Hysteria 2 往往最适合作为「补充角色」而非盲目替代全部 TCP 主力：在家里宽带对 UDP 友好时，它可能表现得相当干脆；一旦抱着笔记本进了公司大楼或高铁热点发现完全连不上，立刻切回常规 VLESS/Trojan TCP 节点才是最现实的兜底。"
+      ],
+      "bullets": [
+        "不要被某些宣传页的「暴力加速」形容词误导——任何协议都无法创造出超过物理带宽上限的速率。",
+        "若服务商未采用 Hysteria 2 而走稳定的专线入口（如 IEPL/IPLC），由于物理丢包本就极低，TCP 系协议一样相当稳妥。",
+        "在部分网络下开启「端口跳跃」虽能缓解单一端口流控，但需要客户端内核版本同步支持。"
+      ]
+    },
+    {
+      "id": "hy2-bandwidth-setting",
+      "heading": "上下行带宽参数别乱填大数",
+      "paragraphs": [
+        "在部分支持自定义 Hysteria 2 参数的客户端里，你会看到 `up` 和 `down` 两个带宽填写框。很多人出于「填得越大跑得越快」的心理，随手把百兆宽带填成上千兆，结果适得其反——在暴力发送模式下，核心会按照你谎报的巨额速率往管道里狂塞数据包，超出的部分全部在路由器缓冲区里撞成丢包，不仅拖垮自己网页响应，还可能导致同一出口上的邻居一起卡顿甚至触发服务商流控。"
+      ],
+      "callout": "合理做法是贴合自己本地宽带签约带宽的 70%–85% 如实设置，或者干脆留空交由标准自适应拥塞控制（BBR）自动探测当前可用余量。"
+    },
+    {
+      "id": "hy2-client-compatibility",
+      "heading": "客户端支持与排错优先序",
+      "paragraphs": [
+        "由于 Hysteria 2 较新且与早期 1 代协议参数不兼容，确认支持需要认准现役 Mihomo、sing-box 以及较新版本的 Shadowrocket、Stash、Hiddify 或 Karing。遇上连接失败时按三步检查：先确认软件版本确实支持 2 代而非老旧 1 代；再核对本地网络（如公司/酒店 Wi-Fi）是否直接掐掉了外部 UDP；最后切回手机 5G 做单变量对照测试即可定性。"
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "id": "art-056-faq-01",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "Hysteria 2 和早期的 Hysteria 1 代能互通吗，需要换客户端吗？",
+      "answer": "两代协议在握手机制与认证结构上做了重构，彼此并不直接兼容。如果你手里的订阅包含 2 代节点，务必确保客户端（如 Clash Verge Rev、FlClash、Hiddify、Shadowrocket 或 Karing）及其底层内核升级到支持 2 代的正式版本。"
+    },
+    {
+      "id": "art-056-faq-02",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "为什么 Hysteria 2 在家里宽带能连，拿到公司办公网就彻底失联？",
+      "answer": "很多企业网关与高校网络出于安全和流量管控考虑，默认屏蔽除了 DNS 之外的大多数外部 UDP 通信端口。而 Hysteria 2 完全依托 UDP 上的 QUIC 传输，一旦底层 UDP 被阻断就无法建立连接，此时切回常规基于 TCP 的 VLESS 或 Trojan 即可恢复。"
+    },
+    {
+      "id": "art-056-faq-03",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "客户端里的上下行带宽数值填得越大速度是不是就会更快？",
+      "answer": "恰恰相反，虚高填写带宽参数反而会毁掉体验。发送端若按远超真实线路容量的目标狂发数据包，会在中间节点形成大量队列丢包与重传风暴，不但吞吐变差、延迟飙升，还容易招来运营商或服务商的异常流量限速。"
+    },
+    {
+      "id": "art-056-faq-04",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "遇到运营商对 UDP 限速的宽带环境，用 Hysteria 2 还有意义吗？",
+      "answer": "如果在晚高峰实感明显被针对性压制（例如普通 TCP 网页正常而 UDP 协议掉线或卡死），强行坚守 UDP 系协议往往事倍功半。此时优先改走专线入口搭配常规 TCP/TLS 协议节点，往往能获得更连贯平稳的日常体感。"
+    },
+    {
+      "id": "art-056-faq-05",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "Hysteria 2 到底靠什么在丢包偏高的直连网络里保持连贯？",
+      "answer": "一方面得益于 QUIC 协议自身消除多流队头阻塞、简化握手轮次的设计；另一方面在于它支持积极的拥塞控制策略，不像传统 TCP 那样一旦察觉少量丢包就立刻把发送窗口砍半，因此在偶发丢包的弱链路中显得更耐扛。"
+    },
+    {
+      "id": "art-056-faq-06",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "如果服务商走的是 IEPL 物理专线，不用 Hysteria 2 会吃亏吗？",
+      "answer": "基本不会吃亏。Hysteria 2 最亮眼的主场其实是「丢包率偏高的廉价公网跨海直连」，用来给恶劣链路补短板。而在物理质量本就稳定、丢包极低的专线架构里，常规轻量的 VLESS 或 Trojan 早已足够发挥线路实力且兼容面更广。"
+    },
+    {
+      "id": "art-056-faq-07",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "什么是 Hysteria 2 节点里常提到的「端口跳跃」功能？",
+      "answer": "它指的是服务端在一定端口区间内同时监听，客户端按周期或连接轮换目标端口号，用于避开某些宽带对单一高流量 UDP 端口长时间持续转发所做的定向降速策略。使用时需保持客户端内核版本较新以完整识别端口范围语法。"
+    },
+    {
+      "id": "art-056-faq-08",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "手机用 5G 流量跑 Hysteria 2 会不会比普通 TCP 节点更费电？",
+      "answer": "在高并发大文件传输或弱网环境下，UDP/QUIC 加高频重传与用户态协议处理确实可能略微增加手机芯片的活跃功耗；不过日常浏览图文网页差别不算夸张。若察觉机身偏热，切回常规 TCP 节点并放宽测速频率即可对比观察。"
+    },
+    {
+      "id": "art-056-faq-09",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "看到节点列表里标着「不支持 UDP」还能套用 Hysteria 2 吗？",
+      "answer": "不可能。Hysteria 2 的整个传输基座就是 UDP，如果本地网络或中转环节明确禁用了 UDP 转发，节点根本连握手都完成不了。因此多网络环境下工作的人，手头至少应保留一条常规 TCP 系节点作为稳定兜底。"
+    },
+    {
+      "id": "art-056-faq-10",
+      "category": "concept",
+      "categoryLabel": "基础概念",
+      "question": "如何快速判断当前网络环境有没有屏蔽外部 UDP 协议？",
+      "answer": "最省事的方法是做对比切换：在同一个 Wi-Fi 下先测常规 VLESS/Trojan 节点确认网络通畅，再切换至 Hysteria 2 节点观察是否瞬间全超时；随后关闭 Wi-Fi 换手机蜂窝数据再试一次，如果蜂窝通而 Wi-Fi 不通，基本就是 Wi-Fi 网关拦了 UDP。"
+    }
+  ]
+}
