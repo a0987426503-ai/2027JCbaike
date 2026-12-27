@@ -188,6 +188,8 @@ async function run() {
     { slug: 'articles', path: '/articles/' },
     { slug: 'article-framework', path: '/articles/2027-airport-selection-framework/' },
     { slug: 'article-comparison', path: '/articles/huanqiuti-vs-dalaoyun-plan-comparison/' },
+    { slug: 'article-yunjixiexian', path: '/articles/provider-dossier-yunjixiexian-analysis/' },
+    { slug: 'article-tun', path: '/articles/system-proxy-vs-tun-mode-deep-dive/' },
     { slug: 'faq', path: '/faq/' },
     { slug: 'search', path: '/search/' },
     { slug: 'tool-calc', path: '/tools/cost-calculator/' },

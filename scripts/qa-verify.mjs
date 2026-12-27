@@ -300,9 +300,23 @@ fs.writeFileSync(
   `# Sitemap 双向集合核对报告 — 2027机场百科\n\n- 正式域名：\`${SITE_ORIGIN}/\`\n- 子 Sitemap：${subFiles.map((f) => `\`${f}\``).join(', ')}\n- 应索引 URL 数：**${indexableUrls.size}**\n- Sitemap 去重 URL 数：**${smSet.size}**\n- \`missing\`：**${missing.length}**\n- \`extra\`：**${extra.length}**\n- \`duplicates\`：**${duplicates}**\n- \`invalidDomain\`：**${invalidDomain.length}**\n- 本地覆盖率：**${qaVerify.sitemap.coveragePct}%**\n- 公网线上实检：NOT_RUN（尚未授权部署）\n- Bing 发现/抓取/收录：NOT_RUN（尚未上线及提交）\n`,
   'utf8',
 );
+const homeFaqCount = faqAudit.find((x) => x.route === '/')?.domCount || 0;
+const centerFaqCount = faqAudit.find((x) => x.route === '/faq/')?.domCount || 0;
+const brandFaqPages = faqAudit.filter((x) => x.route.startsWith('/providers/') && x.route !== '/providers/');
+const brandFaqTotal = brandFaqPages.reduce((s, x) => s + x.domCount, 0);
+const articleFaqPages = faqAudit.filter((x) => x.route.startsWith('/articles/') && x.route !== '/articles/');
+const articleFaqTotal = articleFaqPages.reduce((s, x) => s + x.domCount, 0);
+const breakdownParts = [
+  `首页 ${homeFaqCount}`,
+  `问答中心 ${centerFaqCount}`,
+  `${brandFaqPages.length} 个品牌页合计 ${brandFaqTotal}`,
+];
+if (articleFaqPages.length > 0) {
+  breakdownParts.push(`${articleFaqPages.length} 个文章页合计 ${articleFaqTotal}`);
+}
 fs.writeFileSync(
   path.join(outDir, 'faq-audit.md'),
-  `# FAQ 审计报告 — 2027机场百科\n\n- 含 FAQ 的页面数：**${faqPagesChecked}**\n- 跨页面实际渲染 FAQ pair 总数：**${renderedFaqPairsTotal}**（首页 10 + 问答中心 224 + 20 品牌页各 10 = 434）\n- DOM 与 \`FAQPage\` JSON-LD 逐条 1:1 一致：**${faqAudit.every((x) => x.parity) ? 'PASS' : 'FAIL'}**\n\n| 路由 | DOM 条数 | JSON-LD 条数 | 一致 |\n|:---|---:|---:|:---:|\n${faqAudit.map((x) => `| \`${x.route}\` | ${x.domCount} | ${x.ldCount} | ${x.parity ? 'PASS' : 'FAIL'} |`).join('\n')}\n`,
+  `# FAQ 审计报告 — 2027机场百科\n\n- 含 FAQ 的页面数：**${faqPagesChecked}**\n- 跨页面实际渲染 FAQ pair 总数：**${renderedFaqPairsTotal}**（${breakdownParts.join(' + ')} = ${renderedFaqPairsTotal}）\n- DOM 与 \`FAQPage\` JSON-LD 逐条 1:1 一致：**${faqAudit.every((x) => x.parity) ? 'PASS' : 'FAIL'}**\n\n| 路由 | DOM 条数 | JSON-LD 条数 | 一致 |\n|:---|---:|---:|:---:|\n${faqAudit.map((x) => `| \`${x.route}\` | ${x.domCount} | ${x.ldCount} | ${x.parity ? 'PASS' : 'FAIL'} |`).join('\n')}\n`,
   'utf8',
 );
 

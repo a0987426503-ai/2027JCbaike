@@ -1,0 +1,96 @@
+{
+  "id": "ART-035",
+  "slug": "sing-box-json-outbound-basics",
+  "title": "sing-box 跨平台核心配置文件结构与基础出站参数解析",
+  "description": "面向希望理解底层配置的读者，拆解 sing-box JSON 文件的五大顶层模块、outbound 出站类型含义、route 规则匹配与校验方法。",
+  "volume": "VOL.03",
+  "category": "实操配置教程",
+  "articleType": "实操配置教程",
+  "intent": "客户端教程与排错",
+  "primaryKeyword": "sing-box 配置指南",
+  "secondaryKeywords": [
+    "sing-box JSON 结构",
+    "sing-box outbound 解析",
+    "sing-box 路由规则",
+    "跨平台代理核心"
+  ],
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "summary": "用清晰可读的模块化视角解读 sing-box 核心配置结构，帮助进阶用户读懂入站、出站、解析与路由四大环节的协作关系。",
+  "keyTakeaways": [
+    "sing-box 采用严谨的 JSON 格式描述全链路，主要围绕 log、dns、inbounds、outbounds 与 route 五大块运转。",
+    "所有节点、直连通道、策略选择器和阻断动作在 sing-box 中都统一抽象为 outbound 出站对象。",
+    "每次手动改动配置后，先执行语法检查命令再重启核心，比盲目启动看报错日志高效得多。"
+  ],
+  "relatedBrands": ["jilianyun", "lingdongyun", "langwang"],
+  "internalLinks": [
+    { "label": "v2rayN 双核心实战", "href": "/articles/windows-v2rayn-xray-singbox-guide/", "note": "在图形端里无缝切换 Xray 与 sing-box" },
+    { "label": "Hiddify 上手指南", "href": "/articles/hiddify-beginner-onboarding/", "note": "体验基于 sing-box 封装的跨平台简洁界面" },
+    { "label": "DNS 分流与污染应对", "href": "/articles/dns-leak-prevention-fundamentals/", "note": "理解配置内 dns 与 route 模块的联动" },
+    { "label": "协议专题百科", "href": "/topics/protocols/", "note": "对比 VLESS、Trojan 等出站传输协议差异" },
+    { "label": "客户端兼容矩阵", "href": "/tools/client-matrix/", "note": "核查各客户端采用的核心引擎类型" }
+  ],
+  "sections": [
+    {
+      "id": "singbox-top-level-anatomy",
+      "heading": "五大顶层模块的数据流转全景",
+      "paragraphs": [
+        "近年来越来越多的新兴客户端选择把 sing-box 作为底层引擎，原因在于它对现代传输协议支持全面、内存管理克制，且将桌面与移动端接口统一在同一套 JSON 规范之下。与 YAML 缩进风格不同，JSON 以大括号与双引号明确界定层级，虽然手工书写略显严谨，但机器解析歧义极低，非常适合脚本生成与版本对比。",
+        "阅读一份标准配置时，无需逐行死磕上百个节点字段，先抓住五大顶层模块就能理清脉络：`log` 管调试输出等级，`dns` 管域名由谁解析及如何避免污染，`inbounds` 管怎么把本机流量收进来（例如本地代理端口或虚拟网卡），`outbounds` 管流量最终往哪发，`route` 则扮演十字路口交警，负责把入站请求按规则指派给对应出站。"
+      ],
+      "table": {
+        "caption": "sing-box 配置文件五大核心模块职责一览",
+        "headers": ["顶层键名", "核心职责", "新手最常关注的参数", "常见排错切入点"],
+        "rows": [
+          ["log", "控制日志详略与输出路径", "level（如 warn/info）", "排错时临时调低级别观察命中细节"],
+          ["dns", "定义本地与远端解析服务器及规则", "servers、rules、strategy", "遇到国内站变慢或解析失败先查此处"],
+          ["inbounds", "开启本地监听端口或虚拟网卡入口", "type、listen_port、sniff", "端口被占或虚拟网卡权限不足时排查"],
+          ["outbounds", "列出全部出口节点与策略选择器", "type、tag、outbounds", "核对 tag 名称是否与 route 引用一致"],
+          ["route", "按域名/IP/进程分发至指定出站", "rules、rule_set、final", "检查规则前后顺序与默认 final 出口"]
+        ]
+      }
+    },
+    {
+      "id": "singbox-outbound-types",
+      "heading": "理解 outbound 出站对象的统一抽象",
+      "paragraphs": [
+        "初学者第一次看 sing-box 配置常感困惑：为什么直连、选择组和具体服务器都挤在同一个 `outbounds` 数组里？这正是它的架构巧思——核心把「如何把数据包发出去」全部抽象为带唯一 `tag` 标签的出站对象。除了代表具体远端服务器的协议出站（如 `vless`、`trojan`），还有三类关键的控制型与本地型出站。",
+        "第一类是 `direct`，代表绕过节点直接连向目标；第二类是 `selector`，相当于手动切换面板，通过 `outbounds` 数组引用多个节点 tag，允许图形界面或控制接口动态更换当前出口；第三类是 `urltest`，对应自动测速择优。至于旧版本曾常用的独立 `block` 出站，在新版规范里正逐步演变为在路由动作中直接声明拒绝行为，阅读文档时需留意自己所处的核心主版本。"
+      ],
+      "bullets": [
+        "每个出站对象必须拥有独一无二的 `tag` 名称，拼写大小写敏感且禁止重名。",
+        "升级至 1.11 及更新主版本时，留意部分老旧字段弃用提示，例如旧式 `block` 与特定 DNS 写法变动。",
+        "当策略组引用的某个节点 tag 被删改时，启动检查会立即报出找不到对应出站的明确错误。"
+      ]
+    },
+    {
+      "id": "singbox-route-and-ruleset",
+      "heading": "route 路由规则与 rule_set 集合趋势",
+      "paragraphs": [
+        "早期配置文件习惯内嵌庞大的域名与 IP 列表，甚至依赖已逐步退场的外部 `geosite`、`geoip` 整库。现代 sing-box 生态更推荐模块化 `rule_set` 二进制格式（`.srs`）：核心只加载你真正用得到的几个小型集合文件，启动耗时大幅缩短，内存开销也更加轻盈，特别适合配置有限的移动设备和软路由。",
+        "路由匹配同样恪守从上到下的顺序原则：如果某条规则已经把请求交给直连或指定出口，后续条目便不再执行。位于 `route` 最底部的 `final` 字段则是终极兜底出口，决定那些「上面谁也没匹配上」的流量最终去往何方。日常通常将内网段与本土集合设为直连，再把 `final` 指向默认代理选择器。"
+      ],
+      "callout": "在配置中同时启用域名嗅探（sniff）时，核心能够从传输握手中还原目标域名，即便某些程序直接发起纯 IP 连接，也能更准确地命中域名分流规则。"
+    },
+    {
+      "id": "singbox-check-and-safety",
+      "heading": "变更前语法自检与版本兼容性守则",
+      "paragraphs": [
+        "面对 JSON 配置最怕两件事：一是多敲或少敲一个逗号导致整份文件无法加载；二是核心小版本迭代带来字段迁移警告。如果你安装了命令行版 sing-box，改完任何一行后都应先运行内建的配置检查指令（如带 check 参数的校验命令），它会精确指出出错的行号与已弃用的字段名，把故障拦截在正式重启之前。",
+        "对于习惯用图形外壳（如 v2rayN、Hiddify 或 Karing）的读者，平时不必亲自手写整套 JSON，只要看懂各模块的对应关系，就能在遇到节点导入异常、规则集拉取超时或版本不兼容提示时迅速锁定病灶，而不是盲目到处重新下载安装包。"
+      ]
+    }
+  ],
+  "faqs": [
+    { "id": "art-035-faq-01", "category": "guide", "categoryLabel": "客户端实操", "question": "为什么 sing-box 选择 JSON 而不是 Clash 常见的 YAML 格式？", "answer": "JSON 语法边界极为严格，不存在缩进空格错位引发的隐蔽解析偏差，且几乎所有编程语言都内置原生支持。对于需要跨桌面、手机与路由器统一调度、并频繁由图形界面自动生成配置的现代核心而言，JSON 在稳定性与可校验性上更具优势。" },
+    { "id": "art-035-faq-02", "category": "guide", "categoryLabel": "客户端实操", "question": "sing-box 配置里的 selector 和 urltest 出站有什么区别？", "answer": "selector 提供手动选单功能，始终停留在你或图形界面指定的那一个节点上；urltest 则会按预设周期向列表内节点发送探测请求，自动挑选响应最快的目标作为当前出口。日常办公常将二者搭配，由手动组总控切换自动组或固定地区节点。" },
+    { "id": "art-035-faq-03", "category": "guide", "categoryLabel": "客户端实操", "question": "升级到新版 sing-box 后旧配置突然启动失败怎么排查？", "answer": "不同主版本之间偶尔会移除早先已标记弃用的写法，例如旧式阻断出站、旧版地理库字段或早期 DNS 规则语法。先在终端运行配置自检指令或打开客户端错误日志，照着提示里的字段名称逐一对照官方迁移文档调整即可迅速恢复。" },
+    { "id": "art-035-faq-04", "category": "guide", "categoryLabel": "客户端实操", "question": "route 模块里的 final 字段到底起什么作用？", "answer": "final 充当整张路由表的兜底默认出口。当一条网络连接从第一条规则依次比对到最后一条仍未命中任何条件时，核心就会把它交给 final 指定的出站处理。常规分流方案通常在上方先放行内网与本土流量，再让 final 指向海外代理选择器。" },
+    { "id": "art-035-faq-05", "category": "guide", "categoryLabel": "客户端实操", "question": "什么是 srs 格式规则集，它比传统大体积库好在哪里？", "answer": "srs 是 sing-box 专用的紧凑二进制规则集合，只封装特定分类所需的条目而非整包吞入全部地区数据。加载时核心无需花费大量时间解析冗余文本，既显著节省了内存占用，也减少了低配路由器与手机在更新规则时的等待耗时。" },
+    { "id": "art-035-faq-06", "category": "guide", "categoryLabel": "客户端实操", "question": "手工编辑 JSON 配置时不慎多加了一个末尾逗号会发生什么？", "answer": "标准 JSON 规范严禁在数组或对象最后一个元素后保留尾随逗号，哪怕只多出一个符号都会导致解析器拒绝读取整份文件。建议使用带有实时语法高亮的代码编辑器修改，并确保在重启服务前跑一遍格式校验。" },
+    { "id": "art-035-faq-07", "category": "guide", "categoryLabel": "客户端实操", "question": "普通用户有必要自己从零手写一份 sing-box 配置文件吗？", "answer": "绝大多数日常读者完全没必要从零手写。现代图形工具已经能够把常见订阅链接自动翻译成符合规范的内部配置并接管日志与更新。了解本文介绍的五大模块结构，更多是为了在报错排障、定制分流或阅读进阶教程时心中有数。" },
+    { "id": "art-035-faq-08", "category": "guide", "categoryLabel": "客户端实操", "question": "sing-box 的 outbounds 里可以同时放入 VLESS 和 Trojan 节点吗？", "answer": "完全支持在同一份配置中混装多种协议出站。只要给每个节点分配不重复的 tag 标识符，再把它们一并填入同一个 selector 或 urltest 的出站列表即可无缝切换，对极连云、灵动云与浪网等提供双栈方案的服务商格外友好。" },
+    { "id": "art-035-faq-09", "category": "guide", "categoryLabel": "客户端实操", "question": "为什么配置文件里明明写了日志输出但硬盘上找不到问题细节？", "answer": "默认出于体积与性能考虑，很多模板会把 log 的 level 设为 warn 或 error，仅记录严重告警而不打印常规路由命中。需要追踪某个域名到底走了哪条规则时，可临时改为 info 或 debug 等级重现一次访问，排完故障再调回安静模式。" },
+    { "id": "art-035-faq-10", "category": "guide", "categoryLabel": "客户端实操", "question": "在多个设备间同步 sing-box JSON 文件需要注意哪些安全事项？", "answer": "完整配置里通常明文保存着远端节点地址、端口号与个人认证密钥，切忌直接上传到公开代码仓库、贴吧或不受信任的在线校验网站。如果只是想共享路由规则逻辑，应先剥离掉涉及个人凭证的具体节点段再进行备份或迁移。" }
+  ]
+}
