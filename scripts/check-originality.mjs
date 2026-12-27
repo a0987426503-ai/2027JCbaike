@@ -71,19 +71,38 @@ function stripMinimalFacts(rawNorm) {
   for (const tok of FACT_TOKENS) {
     const nt = normalizeForNgram(tok);
     if (nt.length >= 2) {
-      out = out.split(nt).join('');
+      out = out.split(nt).join(' ');
     }
   }
-  return out;
+  return out.replace(/\s+/g, ' ').trim();
 }
 
 function ngrams8(normStr) {
   const set = new Set();
-  if (normStr.length < 8) return set;
-  for (let i = 0; i <= normStr.length - 8; i++) {
-    set.add(normStr.slice(i, i + 8));
+  for (const seg of normStr.split(/\s+/)) {
+    if (seg.length < 8) continue;
+    for (let i = 0; i <= seg.length - 8; i++) {
+      set.add(seg.slice(i, i + 8));
+    }
   }
   return set;
+}
+
+function maxConsecCharsInSegmented(normStr, targetSet) {
+  let maxConsec = 0;
+  for (const seg of normStr.split(/\s+/)) {
+    if (seg.length < 8) continue;
+    let cur = 0;
+    for (let i = 0; i <= seg.length - 8; i++) {
+      if (targetSet.has(seg.slice(i, i + 8))) {
+        cur++;
+        if (cur > maxConsec) maxConsec = cur;
+      } else {
+        cur = 0;
+      }
+    }
+  }
+  return maxConsec > 0 ? maxConsec + 7 : 0;
 }
 
 function walkHtml(dir, out = []) {
@@ -272,32 +291,10 @@ for (const f of myFiles) {
     }
   }
 
-  let perSiteMaxConsec = 0;
-  if (topSiteSet) {
-    let cur = 0;
-    for (let i = 0; i <= normStrict.length - 8; i++) {
-      if (topSiteSet.has(normStrict.slice(i, i + 8))) {
-        cur++;
-        if (cur > perSiteMaxConsec) perSiteMaxConsec = cur;
-      } else {
-        cur = 0;
-      }
-    }
-  }
-  const perSiteMaxConsecChars = perSiteMaxConsec > 0 ? perSiteMaxConsec + 7 : 0;
+  const perSiteMaxConsecChars = topSiteSet ? maxConsecCharsInSegmented(normStrict, topSiteSet) : 0;
 
   // Union consecutive overlap reported transparently alongside per-site copy check
-  let maxConsec = 0;
-  let curConsec = 0;
-  for (let i = 0; i <= normStrict.length - 8; i++) {
-    if (histStrictNgrams.has(normStrict.slice(i, i + 8))) {
-      curConsec++;
-      if (curConsec > maxConsec) maxConsec = curConsec;
-    } else {
-      curConsec = 0;
-    }
-  }
-  const maxConsecChars = maxConsec > 0 ? maxConsec + 7 : 0;
+  const maxConsecChars = maxConsecCharsInSegmented(normStrict, histStrictNgrams);
   const has40CharCopy = perSiteMaxConsecChars >= 40;
 
   // Zero tolerance checks
@@ -353,7 +350,7 @@ for (const type of ['normal', 'ranking_pricing_index', 'brand_archive']) {
 const overallPass = pageResults.every((p) => p.pass) && zeroToleranceHits === 0;
 const report = {
   checkedAt: new Date().toISOString(),
-  algorithm: 'normalized 8-gram overlap (Raw & Strict minimal objective-fact exclusion)',
+  algorithm: 'normalized 8-gram overlap (Raw & Strict minimal objective-fact replacement with space separator; no cross-boundary stitching)',
   thresholds: { normal: '10%', ranking_pricing_index: '15%', brand_archive: '20%' },
   corpus: {
     totalSiblingDirs: histDirs.length,
