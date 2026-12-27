@@ -2,7 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
-import { ALL_PUBLISHED_FAQS, BRANDS, SITE_FAQS, BRAND_FAQS } from '../../lib/ssot';
+import { BRANDS, SITE_FAQS, BRAND_FAQS } from '../../lib/ssot';
+import type { FaqItem } from '../../lib/schema';
+import faqCenterRaw from '../../data/faq-center.json';
+
+const FAQ_CENTER_ITEMS: FaqItem[] = faqCenterRaw as FaqItem[];
 import { buildBreadcrumbSchema, buildFaqPageSchema } from '../../lib/seo';
 
 const categories = [
@@ -21,13 +25,13 @@ const jsonLd = [
     { name: '首页', path: '/' },
     { name: '问答中心', path: '/faq/' },
   ]),
-  buildFaqPageSchema(ALL_PUBLISHED_FAQS),
+  buildFaqPageSchema(FAQ_CENTER_ITEMS),
 ];
 ---
 
 <BaseLayout
   title="全站问答中心（FAQ）— 资费规则、协议排错与 20 家品牌问答 | 2027机场百科"
-  description={`完整收录 2027机场百科 ${ALL_PUBLISHED_FAQS.length} 条去重问答（含 ${SITE_FAQS.length} 条全站规则与技术问答、${BRAND_FAQS.length} 条 20 家核心品牌专属问答），支持实时检索与分类筛选。`}
+  description={`完整汇集 2027机场百科 ${FAQ_CENTER_ITEMS.length} 组独立检索问答（涵盖 ${SITE_FAQS.length} 组全站规则与排障释疑、${BRAND_FAQS.length} 组二十家品牌分项答疑），支持关键词直查与分类过滤。`}
   canonicalPath="/faq/"
   jsonLd={jsonLd}
 >
@@ -35,9 +39,9 @@ const jsonLd = [
     <div class="jcb-container">
       <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '问答中心' }]} />
       <span class="jcb-code">卷四 · 问答总库</span>
-      <h1 style="margin-top:8px;">全站问答中心（{ALL_PUBLISHED_FAQS.length} 条）</h1>
+      <h1 style="margin-top:8px;">全站问答总库（{FAQ_CENTER_ITEMS.length} 条）</h1>
       <p class="jcb-page-lead">
-        收编站内编撰口径、计费拆算、平台适配、专线协议与防踩坑常识 {SITE_FAQS.length} 条，叠加二十家服务商专属解答 {BRAND_FAQS.length} 条。既支持按词搜索，也可直接筛选对应分类或品牌。
+        这里按问题场景重新编纂了 {SITE_FAQS.length} 条站级规则与排障答疑，并配套二十家服务商分项问答 {BRAND_FAQS.length} 条。无论你想查账单换算、核对客户端报错，还是直达某一家品牌的专属细节，都能在当前页面直接展开答案。
       </p>
     </div>
   </div>
@@ -70,17 +74,17 @@ const jsonLd = [
       </div>
 
       <p class="jcb-small jcb-muted jcb-mb-2">
-        当前显示：<strong class="jcb-mono" id="fq-count">{ALL_PUBLISHED_FAQS.length}</strong> / {ALL_PUBLISHED_FAQS.length} 条问答
+        当前显示：<strong class="jcb-mono" id="fq-count">{FAQ_CENTER_ITEMS.length}</strong> / {FAQ_CENTER_ITEMS.length} 条问答
       </p>
 
       <div class="jcb-card jcb-mb-3 jcb-prose">
         <p class="jcb-small jcb-mb-0">
-          <strong>检索引导：</strong>想核对某项费用折算逻辑可先切至「资费规则」；排查桌面或手机订阅失败时优先输入协议名或客户端简称；查阅具体服务商细节时直接用右侧品牌下拉框锁定单家十问十答。本页每条解答均直接展开阅读，无需跳转外链。
+          <strong>翻查小贴士：</strong>核对周期与费用算法时建议先锁定「资费规则」；处理订阅拉取失败或节点超时可在搜索框填入协议简称；只想看单家细节则用品牌下拉菜单直筛对应十问。全部解答均内嵌展开，点击标题即可阅读完整说明。
         </p>
       </div>
 
       <div id="fq-container">
-        <FaqAccordion items={ALL_PUBLISHED_FAQS} defaultOpenFirst={false} showCategoryBadge={true} />
+        <FaqAccordion items={FAQ_CENTER_ITEMS} defaultOpenFirst={false} showCategoryBadge={true} />
       </div>
     </div>
   </section>

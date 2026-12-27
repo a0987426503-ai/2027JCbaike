@@ -1,11 +1,102 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import PriceCell from '../../components/PriceCell.astro';
-import { BRANDS, BRAND_PROFILES, getLowestDisplayEntryForBrand, getPlansForBrand } from '../../lib/ssot';
+import { BRANDS, getLowestDisplayEntryForBrand, getPlansForBrand } from '../../lib/ssot';
+import { formatMoney } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildItemListSchema } from '../../lib/seo';
+import directoryData from '../../data/providers-directory.json';
 
-const profileMap = new Map(BRAND_PROFILES.map((p) => [p.slug, p]));
+interface DirectoryEntry {
+  slug: string;
+  shelf: 'ladder' | 'pool' | 'compact' | 'dual';
+  shelfLabel: string;
+  positioning: string;
+  trait: string;
+  bestFor: string;
+  tradeoff: string;
+}
+
+const dirMap = new Map<string, DirectoryEntry>((directoryData as DirectoryEntry[]).map((d) => [d.slug, d]));
+
+const shelfCounts = {
+  ladder: (directoryData as DirectoryEntry[]).filter((d) => d.shelf === 'ladder').length,
+  pool: (directoryData as DirectoryEntry[]).filter((d) => d.shelf === 'pool').length,
+  compact: (directoryData as DirectoryEntry[]).filter((d) => d.shelf === 'compact').length,
+  dual: (directoryData as DirectoryEntry[]).filter((d) => d.shelf === 'dual').length,
+};
+
+const shelfOrder = [
+  { key: 'all', label: `全部词条 (${BRANDS.length})` },
+  { key: 'ladder', label: `多阶梯谱系 (${shelfCounts.ladder})` },
+  { key: 'pool', label: `弹性与买断 (${shelfCounts.pool})` },
+  { key: 'dual', label: `双协议兼容 (${shelfCounts.dual})` },
+  { key: 'compact', label: `精简少档 (${shelfCounts.compact})` },
+];
+
+function describeBillingSpan(slug: string): string {
+  const list = getPlansForBrand(slug);
+  const hasMonthly = list.some((p) => p.cycleType === 'monthly');
+  const hasAnnual = list.some((p) => p.cycleType === 'annual');
+  const hasPool = list.some((p) => p.cycleType === 'custom');
+  const hasOnetime = list.some((p) => p.cycleType === 'onetime');
+  const parts: string[] = [];
+  if (hasMonthly) parts.push('按月');
+  if (hasAnnual) parts.push('整年分期额度');
+  if (hasPool) parts.push('跨月总量池');
+  if (hasOnetime) parts.push('不限期买断');
+  return parts.join(' / ');
+}
+
+function formatEntryFigures(slug: string) {
+  const lowest = getLowestDisplayEntryForBrand(slug);
+  if (!lowest) return null;
+  const v = lowest.view;
+  const p = lowest.plan;
+  const isHqt = slug === 'huanqiuti';
+  if (v.isDiscountedReference && v.monthlyEquivalentDisplayCny !== null && v.monthlyEquivalentOriginalCny !== null) {
+    return {
+      isHqt,
+      primaryLabel: '折后月均',
+      primaryValue: formatMoney(v.monthlyEquivalentDisplayCny),
+      secondaryLine: `原月均 ${formatMoney(v.monthlyEquivalentOriginalCny)} · 年计折算 ${formatMoney(v.displayPriceCny)}（原标 ${formatMoney(v.originalPriceCny)}）`,
+      badge: '八折参照',
+    };
+  }
+  if (p.cycleType === 'annual' && v.monthlyEquivalentOriginalCny !== null) {
+    return {
+      isHqt,
+      primaryLabel: '摊到单月',
+      primaryValue: formatMoney(v.monthlyEquivalentOriginalCny),
+      secondaryLine: `全年整付 ${formatMoney(v.originalPriceCny)}`,
+      badge: null,
+    };
+  }
+  if (p.cycleType === 'custom') {
+    return {
+      isHqt,
+      primaryLabel: '整年总量包',
+      primaryValue: formatMoney(v.originalPriceCny),
+      secondaryLine: `一年内自由支配 ${p.trafficGb}GB`,
+      badge: null,
+    };
+  }
+  if (p.cycleType === 'onetime') {
+    return {
+      isHqt,
+      primaryLabel: '买断实标',
+      primaryValue: formatMoney(v.originalPriceCny),
+      secondaryLine: `无到期日 ${p.trafficGb}GB`,
+      badge: null,
+    };
+  }
+  return {
+    isHqt,
+    primaryLabel: '单月实标',
+    primaryValue: formatMoney(v.originalPriceCny),
+    secondaryLine: `周期额度 ${p.trafficGb}GB`,
+    badge: null,
+  };
+}
 
 const jsonLd = [
   buildBreadcrumbSchema([
@@ -24,18 +115,18 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="20 家机场品牌词典 — 独立词条档案索引 | 2027机场百科"
-  description="浏览 2027机场百科收录的 20 家核心机场品牌词条，统一呈现档位数量、协议栈、线路属性、优惠码与独立问答入口。"
+  title="20 家机场品牌词典 — 定位差异、账单跨度与独立词条 | 2027机场百科"
+  description="按谱系宽度、协议兼容性、计费节奏与公开券码维度，全面拆解 2027机场百科收录的 20 家核心服务商独立定位、适用情境与取舍边界。"
   canonicalPath="/providers/"
   jsonLd={jsonLd}
 >
   <div class="jcb-page-head">
     <div class="jcb-container">
       <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '品牌词典' }]} />
-      <span class="jcb-code">卷一 · 品牌词典</span>
-      <h1 style="margin-top:8px;">20 家核心品牌词典总表</h1>
+      <span class="jcb-code">卷一 · 品牌谱系目录</span>
+      <h1 style="margin-top:8px;">二十家核心品牌词典总览</h1>
       <p class="jcb-page-lead">
-        每家服务商独立成篇，统一采用「正文详述 + 右侧速览信息盒 + 专属十问十答」词条结构，便于横跨协议栈、档位跨度与周期灵活性快速检索。
+        这一卷不重复堆砌冰冷数字，而是帮你在跳转详情前先看清每家服务商真正擅长的细分位置：谁靠丰富阶梯拉宽选择面，谁以跨月共享或买断兜底赢得灵活性，谁凭借精简少档节省决策精力，以及各自的取舍短板落在哪里。
       </p>
     </div>
   </div>
@@ -43,48 +134,154 @@ const jsonLd = [
   <section class="jcb-section">
     <div class="jcb-container">
       <div class="jcb-answer-first">
-        <strong>编排导览：</strong>想要同时兼顾老式与新型订阅格式，优先留意具备双协议支持的词条（如<strong>极连云</strong>、<strong>灵动云</strong>与<strong>浪网</strong>）；需要跨季灵活调配额度的读者，重点查看<strong>闪跃</strong>、<strong>暮光加速</strong>与<strong>灵动云</strong>的年度总量池；偏爱极简轻度留守的用户则可单独核查<strong>快狸</strong>的单档年付。
+        <strong>快速分流建议：</strong>本总表严格保持固定位次排列，同时在视图层按选型习惯划出四组阅读抽屉——日常载荷不断爬升的读者可先看<strong>多阶梯谱系</strong>；一年里淡旺季悬殊或只想备条应急通道的读者宜瞄准<strong>弹性与买断</strong>；家里混用老旧路由与新端设备的优先筛出<strong>双协议兼容</strong>；讨厌反复比对价目表的则可直接锁定<strong>精简少档</strong>。
       </div>
-      <div class="jcb-grid-3">
-        {BRANDS.map((b) => {
-          const prof = profileMap.get(b.slug);
-          const lowest = getLowestDisplayEntryForBrand(b.slug);
-          const planCount = getPlansForBrand(b.slug).length;
-          return (
-            <article class="jcb-card jcb-card-spine" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-              <div>
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-                  <span class={`jcb-rank-num ${b.rank === 1 ? 'is-top' : ''}`}>#{b.rank}</span>
-                  <span class="jcb-code">{prof?.volumeCode || `A-${String(b.rank).padStart(2, '0')}`}</span>
-                </div>
-                <h2 style="font-size:1.22rem;margin-bottom:6px;">
-                  <a href={`/providers/${b.slug}/`} style="color:var(--jcb-ink);">{b.name}</a>
-                </h2>
-                <p class="jcb-small jcb-muted jcb-mb-2">{prof?.tagline}</p>
-                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-                  <span class="jcb-tag">{b.protocols.join(' + ')}</span>
-                  <span class="jcb-tag jcb-tag-muted">{planCount} 档参考方案</span>
-                </div>
-              </div>
 
-              <div style="border-top:1px solid var(--jcb-border);padding-top:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;">
+      <div class="jcb-filter-bar" role="region" aria-label="按谱系特点筛选品牌" style="margin-bottom:20px;align-items:center;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1 1 auto;" data-jcb-shelf-tabs>
+          {shelfOrder.map((s, idx) => (
+            <button
+              type="button"
+              class={`jcb-btn jcb-btn-sm ${idx === 0 ? 'jcb-btn-primary' : 'jcb-btn-subtle'}`}
+              data-shelf-filter={s.key}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <span class="jcb-small jcb-muted" id="prov-visible-count">显示 {BRANDS.length} / {BRANDS.length} 家</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;" id="prov-directory-list">
+        {BRANDS.map((b) => {
+          const entry = dirMap.get(b.slug);
+          const figs = formatEntryFigures(b.slug);
+          const planCount = getPlansForBrand(b.slug).length;
+          const billingSpan = describeBillingSpan(b.slug);
+          return (
+            <article
+              class="jcb-card jcb-card-spine"
+              data-brand-shelf={entry?.shelf || 'compact'}
+              style="padding:18px 20px;"
+            >
+              <div style="display:grid;grid-template-columns:minmax(0, 1.35fr) minmax(0, 1.65fr) minmax(200px, 0.9fr);gap:18px;align-items:start;" class="jcb-prov-row">
                 <div>
-                  <div class="jcb-small jcb-muted">起始参考</div>
-                  {lowest && <PriceCell view={lowest.view} />}
+                  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                    <span class={`jcb-rank-num ${b.rank === 1 ? 'is-top' : ''}`}>#{b.rank}</span>
+                    <h2 style="font-size:1.25rem;margin:0;">
+                      <a href={`/providers/${b.slug}/`} style="color:var(--jcb-ink);">{b.name}</a>
+                    </h2>
+                    <span class="jcb-tag jcb-tag-muted">{entry?.shelfLabel}</span>
+                  </div>
+                  <p class="jcb-small jcb-mb-2" style="color:var(--jcb-ink);font-weight:500;line-height:1.6;">
+                    {entry?.positioning}
+                  </p>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <span class="jcb-tag">{b.protocols.join(' + ')}</span>
+                    <span class="jcb-tag jcb-tag-muted">{planCount} 个价目档</span>
+                    <span class="jcb-tag jcb-tag-muted">{b.couponCode ? `券码 ${b.couponCode}` : '裸价无券'}</span>
+                  </div>
                 </div>
-                <a href={`/providers/${b.slug}/`} class="jcb-btn jcb-btn-subtle jcb-btn-sm">查阅词条 →</a>
+
+                <div style="display:grid;grid-template-columns:1fr;gap:8px;border-left:1px solid var(--jcb-border);padding-left:16px;" class="jcb-prov-mid">
+                  <p class="jcb-small jcb-mb-0" style="line-height:1.6;">
+                    <strong style="color:var(--jcb-accent);">显著特征：</strong>{entry?.trait}
+                  </p>
+                  <p class="jcb-small jcb-mb-0" style="line-height:1.6;">
+                    <strong style="color:var(--jcb-ink);">契合人群：</strong>{entry?.bestFor}
+                  </p>
+                  <p class="jcb-small jcb-muted jcb-mb-0" style="line-height:1.6;">
+                    <strong>边界取舍：</strong>{entry?.tradeoff}
+                  </p>
+                  <p class="jcb-small jcb-muted jcb-mb-0">
+                    计费形态：{billingSpan}
+                  </p>
+                </div>
+
+                <div style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;align-items:flex-start;border-left:1px solid var(--jcb-border);padding-left:16px;" class="jcb-prov-side">
+                  {figs && (
+                    <div>
+                      <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+                        <span class="jcb-small jcb-muted">{figs.primaryLabel}</span>
+                        {figs.badge && <span class="jcb-tag" style="font-size:0.72rem;padding:1px 6px;">{figs.badge}</span>}
+                      </div>
+                      <div class="jcb-mono" style="font-size:1.35rem;font-weight:700;color:var(--jcb-ink);line-height:1.2;">
+                        {figs.primaryValue}
+                      </div>
+                      <div class="jcb-small jcb-muted" style="margin-top:4px;line-height:1.5;">
+                        {figs.secondaryLine}
+                      </div>
+                    </div>
+                  )}
+                  <a href={`/providers/${b.slug}/`} class="jcb-btn jcb-btn-subtle jcb-btn-sm">翻阅完整档案 →</a>
+                </div>
               </div>
             </article>
           );
         })}
       </div>
 
-      <div class="jcb-card jcb-mt-4 jcb-prose">
-        <h2 style="font-size:1.22rem;">词条页的三种常规阅读切口</h2>
-        <p class="jcb-small"><strong>按档位跨度切入：</strong>若你习惯从极小额试水一路无缝升级到大容量，优先阅读拥有五档以上的服务商（例如环球梯十档、大佬云七档、闪跃六档、榴莲云五档）；若嫌挑选耗费精力，云界线、可信云、速界与边缘节点的双档精简结构反而更利落。</p>
-        <p class="jcb-small"><strong>按有无独立主域切入：</strong>当前归档截面中仅有光速云额外登记了独立无参网站域名，其余各家一律诚实保留合规推广地址，读者访问前可先通过页脚或披露说明核清外链属性。</p>
-        <p class="jcb-small jcb-mb-0"><strong>按优惠券透明程度切入：</strong>有公开券码的十四家服务商均可一键复制并在结算界面实核适用期；没有公开券码的六家则直接拿裸价参评，绝不虚构所谓隐藏折扣。</p>
+      <div class="jcb-grid-2 jcb-mt-4">
+        <div class="jcb-card jcb-prose">
+          <h2 style="font-size:1.18rem;">横比这二十家时，四个维度最值得先对齐</h2>
+          <p class="jcb-small"><strong>其一，看计费节奏是否匹配你的作息：</strong>朝九晚五规律通勤的人通常适合按周期刷新配额；只有在出差、赶稿或寒暑假集中用网的读者，则应把跨月共享池与不设期限的买断额度放在首位，避免每个月看着没用完的数字自动清零。</p>
+          <p class="jcb-small"><strong>其二，看协议兼容能不能覆盖手头老设备：</strong>纯单协议新栈在现代桌面和手机端导入顺畅，维护开销极低；但如果你家里仍有老版固件或旧内核工具，优先锁定同时提供双通道接入的成员会省下不少排查时间。</p>
+          <p class="jcb-small"><strong>其三，看券码与门面是否透明：</strong>二十份档案里共有十四家公开了可直接填入结算界面的减免口令，另外六家按实标裸价计算；至于独立无参网站域名，目前仅第九位这一家拥有公开登记，其余均老实展示合规访问入口，绝不拼凑假网址。</p>
+          <p class="jcb-small jcb-mb-0"><strong>其四，看升级阶梯留了多少缓冲：</strong>从轻载走向重度影音时，五档以上的宽谱系可以在原地平滑抬升额度；而只有两档或唯一一档的极简派胜在一眼看懂，适合需求高度笃定、不想再研究复杂分级的老用户。</p>
+        </div>
+
+        <div class="jcb-card jcb-prose">
+          <h2 style="font-size:1.18rem;">本目录的编排顺序与价格呈现口径</h2>
+          <p class="jcb-small">目录从第一位顺排至第二十位，与站内综合排位表完全同步，筛选项仅用于阅读分流，不会隐去任何品牌或篡改既定次序。每行卡片底部都标注了对应的档位总数和计费形态，点进独立档案即可核对全部细目、历史记录与专属十问十答。</p>
+          <p class="jcb-small">在金额展现上，本卷严守同一把尺子：首位成员按站内特别口径同步呈示折后月均与划掉的原月均对照，其余十九家一律原汁原味列示官方实标数值，绝不强行叠加虚构减免比例，也绝不把全年总额伪装成单月低价诱导点击。</p>
+          <p class="jcb-small jcb-mb-0">需要横向对比七十八档细目时，不妨直接跳转到<a href="/pricing/">资费索引</a>；想快速定位某一家是否与你当前客户端匹配，也可顺手打开<a href="/tools/client-matrix/">客户端兼容矩阵</a>或<a href="/faq/">问答中心</a>。</p>
+        </div>
       </div>
     </div>
   </section>
+
+  <style>
+    @media (max-width: 900px) {
+      .jcb-prov-row {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      .jcb-prov-mid,
+      .jcb-prov-side {
+        border-left: none !important;
+        border-top: 1px solid var(--jcb-border);
+        padding-left: 0 !important;
+        padding-top: 12px;
+      }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var btns = Array.prototype.slice.call(document.querySelectorAll('[data-shelf-filter]'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-brand-shelf]'));
+      var countEl = document.getElementById('prov-visible-count');
+      var total = cards.length;
+
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-shelf-filter');
+          btns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('jcb-btn-primary', active);
+            b.classList.toggle('jcb-btn-subtle', !active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          var shown = 0;
+          cards.forEach(function (c) {
+            var match = key === 'all' || c.getAttribute('data-brand-shelf') === key;
+            c.style.display = match ? '' : 'none';
+            if (match) shown++;
+          });
+          if (countEl) countEl.textContent = '显示 ' + shown + ' / ' + total + ' 家';
+        });
+      });
+    })();
+  </script>
 </BaseLayout>
