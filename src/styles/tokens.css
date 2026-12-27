@@ -1,0 +1,56 @@
+/* ==========================================================================
+   2027机场百科 (2027jichangbaike.ink) — 青瓷词典设计令牌 (--jcb-*)
+   Archetype: Porcelain Dictionary & Multi-Volume Reference Almanac
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --jcb-canvas: #F5F7F7;
+  --jcb-surface: #FFFFFF;
+  --jcb-tint: #EAF1F0;
+  --jcb-tint-strong: #DCE7E6;
+
+  /* Borders */
+  --jcb-border: #CEDDDD;
+  --jcb-border-strong: #9BB2B2;
+
+  /* Ink */
+  --jcb-ink: #12262A;
+  --jcb-ink-2: #354E52;
+  --jcb-ink-muted: #546D70;
+
+  /* Primary Peacock Teal */
+  --jcb-accent: #0B6B73;
+  --jcb-accent-hover: #085057;
+  --jcb-accent-wash: #DFF0F1;
+
+  /* Secondary Ochre Brass (volume codes / metadata / original strike) */
+  --jcb-brass: #9C6B1E;
+  --jcb-brass-wash: #F7EFE0;
+
+  /* Footer Deep Ink Teal */
+  --jcb-footer-bg: #0D1F23;
+  --jcb-footer-surface: #142B30;
+  --jcb-footer-border: #254147;
+  --jcb-footer-ink: #EAF3F3;
+  --jcb-footer-muted: #A6C0C2;
+
+  /* Semantic */
+  --jcb-ok: #156F4B;
+  --jcb-ok-wash: #E3F3EC;
+  --jcb-warn: #8E5B08;
+  --jcb-warn-wash: #FBF1DF;
+  --jcb-err: #A33232;
+  --jcb-err-wash: #FCEAEA;
+
+  /* Typography */
+  --jcb-font-display: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --jcb-font-body: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --jcb-font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
+
+  /* Shape & Elevation (book spine accents, minimal shadow) */
+  --jcb-radius: 6px;
+  --jcb-radius-sm: 4px;
+  --jcb-container: 1220px;
+  --jcb-focus: 0 0 0 2px #FFFFFF, 0 0 0 4px #0B6B73;
+}

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { TOOLS_INDEX } from '../../data/navigation';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '分卷工具', path: '/tools/' },
+]);
+---
+
+<BaseLayout
+  title="分卷决策工具 — 单 GB 计算器、品牌对照与预算筛选 | 2027机场百科"
+  description="提供四款基于统一归档数据驱动的客户端计算与筛选工具：单 GB 成本计算器、多品牌词条对照表、预算与周期筛选器、客户端兼容性速查。"
+  canonicalPath="/tools/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '分卷工具' }]} />
+      <span class="jcb-code">卷二 · 工具总架</span>
+      <h1 style="margin-top:8px;">分卷决策与核算工具</h1>
+      <p class="jcb-page-lead">
+        把繁琐的月均摊销、容量对比、预算筛选与平台格式匹配拆解为四枚轻巧小工具。全部计算步骤留在浏览器本地完成，无需注册亦不上传输入记录。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-answer-first">
+        <strong>建议翻阅顺序：</strong>先用<strong>单 GB 成本计算器</strong>校对年付周期与倍率扣费逻辑，再通过<strong>预算与周期筛选器</strong>缩小候选范围，最后把入围的两三家放进<strong>多品牌词条对照表</strong>确认协议、优惠码与总价差异。
+      </div>
+      <div class="jcb-grid-2">
+        {TOOLS_INDEX.map((tool) => (
+          <article class="jcb-card jcb-card-spine">
+            <span class="jcb-code">{tool.code}</span>
+            <h2 style="font-size:1.25rem;margin-top:10px;margin-bottom:8px;">
+              <a href={tool.href} style="color:var(--jcb-ink);">{tool.title}</a>
+            </h2>
+            <p class="jcb-small jcb-muted jcb-mb-3">{tool.desc}</p>
+            <a href={tool.href} class="jcb-btn jcb-btn-primary jcb-btn-sm">打开工具 →</a>
+          </article>
+        ))}
+      </div>
+      <div class="jcb-card jcb-mt-4 jcb-prose">
+        <h2 style="font-size:1.22rem;">使用本地工具时的三项阅读提醒</h2>
+        <p class="jcb-small">第一，归档库中的数字仅反映 2026-12 快照口径，服务商面板可能因活动或版本更新而微调金额；第二，工具输出结果仅反映账面成本与字段特征，不等价于实时测速或晚高峰体验结论；第三，如果某项方案以区间形式标注容量，核算一律从保守下限出发。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

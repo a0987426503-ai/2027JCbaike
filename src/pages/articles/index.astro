@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { BRANDS, PUBLISHED_ARTICLES } from '../../lib/ssot';
+import { TOPIC_VOLUMES, TOOLS_INDEX } from '../../data/navigation';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '文章目录', path: '/articles/' },
+]);
+---
+
+<BaseLayout
+  title="正式文章总目录 — 选购指南、深度评测与技术阅读索引 | 2027机场百科"
+  description="2027机场百科正式文章总目录，按卷目索引品牌档案阅读路径、协议客户端知识专题与选购决策指南，并支持直接检索。"
+  canonicalPath="/articles/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '文章目录' }]} />
+      <span class="jcb-code">VOL.05 · ARTICLES</span>
+      <h1 style="margin-top:8px;">正式文章总目录</h1>
+      <p class="jcb-page-lead">
+        集中汇聚已发布的选购指南、协议科普、品牌深度分析与故障排查教程。当前目录与百科卷目及 20 家独立品牌词条保持双向联动。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      {PUBLISHED_ARTICLES.length > 0 ? (
+        <div class="jcb-grid-2">
+          {PUBLISHED_ARTICLES.map((art) => (
+            <article class="jcb-card jcb-card-spine">
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+                <span class="jcb-code">{art.volume}</span>
+                <span class="jcb-tag jcb-tag-muted">{art.category}</span>
+              </div>
+              <h2 style="font-size:1.18rem;margin-bottom:8px;">
+                <a href={`/articles/${art.slug}/`} style="color:var(--jcb-ink);">{art.title}</a>
+              </h2>
+              <p class="jcb-small jcb-muted">{art.summary}</p>
+              <div class="jcb-small jcb-muted jcb-mono">更新于：{art.dateModified}</div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div>
+          <div class="jcb-answer-first">
+            <strong>阅读导览：</strong>长篇专题文章正在按卷目陆续编校刊发。当下您可以直接阅览已整理完备的 <strong>4 卷技术专题</strong>、<strong>20 篇独立品牌词条档案</strong>以及 <strong>全站问答中心</strong>。
+          </div>
+
+          <div class="jcb-section-head jcb-mt-3">
+            <div>
+              <span class="jcb-section-kicker">VOLUMES</span>
+              <h2>已开放技术卷目</h2>
+            </div>
+          </div>
+          <div class="jcb-grid-2 jcb-mb-3">
+            {TOPIC_VOLUMES.map((vol) => (
+              <article class="jcb-card jcb-card-spine">
+                <span class="jcb-code">{vol.code}</span>
+                <h3 class="jcb-mt-2" style="margin-bottom:6px;">
+                  <a href={vol.href} style="color:var(--jcb-ink);">{vol.title}</a>
+                </h3>
+                <p class="jcb-small jcb-muted jcb-mb-2">{vol.desc}</p>
+                <a href={vol.href} class="jcb-small" style="font-weight:600;">进入阅读 →</a>
+              </article>
+            ))}
+          </div>
+
+          <div class="jcb-section-head jcb-mt-4">
+            <div>
+              <span class="jcb-section-kicker">BRAND DOSSIERS</span>
+              <h2>20 家独立品牌词条阅读入口</h2>
+            </div>
+            <a href="/providers/" class="jcb-btn jcb-btn-outline jcb-btn-sm">前往品牌词典 →</a>
+          </div>
+          <div class="jcb-grid-4">
+            {BRANDS.map((b) => (
+              <a href={`/providers/${b.slug}/`} class="jcb-card" style="padding:12px 14px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--jcb-ink);">
+                <span class={`jcb-rank-num ${b.rank === 1 ? 'is-top' : ''}`}>#{b.rank}</span>
+                <span style="font-weight:600;font-size:0.93rem;">{b.name}词条</span>
+              </a>
+            ))}
+          </div>
+
+          <div class="jcb-section-head jcb-mt-4">
+            <div>
+              <span class="jcb-section-kicker">REFERENCE TOOLS</span>
+              <h2>辅助选型工具</h2>
+            </div>
+          </div>
+          <div class="jcb-grid-4">
+            {TOOLS_INDEX.map((t) => (
+              <a href={t.href} class="jcb-card" style="padding:14px;text-decoration:none;color:var(--jcb-ink);">
+                <span class="jcb-code">{t.code}</span>
+                <div style="font-weight:600;margin-top:6px;">{t.title}</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

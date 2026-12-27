@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { RANKINGS_LOCK } from '../../lib/ssot';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '编撰与排名方法论', path: '/methodology/' },
+]);
+
+const g46 = RANKINGS_LOCK.group4to6.map((x) => `#${x.rank} ${x.name}`).join('、');
+const g1020 = RANKINGS_LOCK.group10to20.map((x) => `#${x.rank} ${x.name}`).join('、');
+---
+
+<BaseLayout
+  title="编撰与排名方法论 — 归档口径与价格换算规范 | 2027机场百科"
+  description="公开说明 2027机场百科的排位逻辑、20 家品牌与 78 档套餐归档规则、年付月均换算标准及数据边界。"
+  canonicalPath="/methodology/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '编撰与排名方法论' }]} />
+      <span class="jcb-code">编撰规范 · 方法论</span>
+      <h1 style="margin-top:8px;">编撰与排名方法论</h1>
+      <p class="jcb-page-lead">
+        把编辑整理标准、预设业务位次、归档价格换算和证据边界摆在明处，方便读者自主检验每一条词条的可信度。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-prose">
+      <h2>一、为何采取词典式持久化排位？</h2>
+      <p>我们把二十家核心服务商编入同一份静态排序档案，让封面卡片、排行名录、品牌总表与对照工具始终引用同一套次序，杜绝“打开不同栏目名次却对不上号”的混乱体验。整份次序由三段构成：</p>
+      <ul>
+        <li><strong>固定业务位次：</strong>名录第一至第三席依次为环球梯、大佬云、云界线；第七至第九席依次为闪跃、极连云、光速云。</li>
+        <li><strong>中段锁定随机组（第四至第六席）：</strong>建站初期在神行加速、榴莲云、闪电鼠三家间随机排布一次并永久固存，本站当前结果：{g46}。</li>
+        <li><strong>长尾锁定随机组（第十至第二十席）：</strong>其余十一家同样在建站初期一次性洗牌固存，本站当前结果：{g1020}。</li>
+      </ul>
+      <p>上述编排属于站内目录管理与业务协同秩序，<strong>并不等于</strong>实验室实时测速名次，读者务必结合个人宽带环境与具体套餐条款作判断。</p>
+
+      <h2>二、四条不可含糊的计费呈现准则</h2>
+      <ul>
+        <li><strong>统一时间截面：</strong>所有二十家词条及其七十八档方案均记录 2026-12 归档截面数据。</li>
+        <li><strong>单一品牌参考折后政策：</strong>唯独环球梯启用归档原价乘以零点八派生的八折参考价，并在界面保留划线原价；其余十九家一律原汁原味呈现实盘归档原价。</li>
+        <li><strong>年费折算与流量解耦：</strong>年度周期优先把折合月均花费作为大字主读数，紧随其后标明全年一次性应付总额；遇到整年共用流量池时，坚决不将总额度拆除以十二冒充每月配额。</li>
+        <li><strong>结算界面拥有最终效力：</strong>优惠码是否生效、新老客资格以及最终应付金额，始终以跳往各服务商后的结算页实显为准。</li>
+      </ul>
+
+      <h2>三、杜绝拼凑与虚构的字段底线</h2>
+      <p>词典里严格将品牌无参主域与带参推广链接分栏保存，绝不截断推广域伪造官方网站。凡缺乏可靠来源支持的延迟数值、地区数量、退款承诺与用户打分，本站一律保持克制留白，绝不杜撰填充。</p>
+    </div>
+  </section>
+</BaseLayout>

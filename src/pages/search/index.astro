@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="站内词条检索 | 2027机场百科"
+  description="使用全文索引检索 2027机场百科中的 20 家核心品牌词条、套餐方案、客户端协议专题与问答记录。"
+  canonicalPath="/search/"
+  noindex={true}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '站内检索' }]} />
+      <span class="jcb-code">INDEX · SEARCH</span>
+      <h1 style="margin-top:8px;">站内词条全文检索</h1>
+      <p class="jcb-page-lead">
+        基于静态全文索引（Pagefind）本地检索，零第三方追踪。输入品牌名、套餐周期、协议名或问题关键词即可定位相关页面。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-card" style="min-height:320px;">
+        <div id="jcb-pagefind-search"></div>
+        <noscript>
+          <p class="jcb-small jcb-muted">当前浏览器未启用脚本，可直接通过 <a href="/providers/">品牌词典</a>、<a href="/pricing/">资费索引</a> 或 <a href="/faq/">问答中心</a> 浏览全部内容。</p>
+        </noscript>
+      </div>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <style>
+    :root {
+      --pagefind-ui-primary: #0B6B73;
+      --pagefind-ui-text: #12262A;
+      --pagefind-ui-background: #FFFFFF;
+      --pagefind-ui-border: #CEDDDD;
+      --pagefind-ui-tag: #EAF1F0;
+      --pagefind-ui-font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+  </style>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (typeof window.PagefindUI !== 'function') return;
+      new window.PagefindUI({
+        element: '#jcb-pagefind-search',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: '检索品牌、套餐、协议或问答…',
+          zero_results: '未找到与「[SEARCH_TERM]」匹配的词条，建议缩短关键词或切换至问答中心。',
+          many_results: '找到 [COUNT] 条相关词条',
+          one_result: '找到 1 条相关词条',
+          clear_search: '清空',
+          load_more: '加载更多结果',
+          searching: '正在检索「[SEARCH_TERM]」…',
+        },
+      });
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('q');
+      if (q) {
+        var input = document.querySelector('#jcb-pagefind-search input');
+        if (input) {
+          input.value = q;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    });
+  </script>
+</BaseLayout>

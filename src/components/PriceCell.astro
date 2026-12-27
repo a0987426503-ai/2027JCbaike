@@ -1,0 +1,32 @@
+---
+import type { ComputedPriceView } from '../lib/pricing';
+import { formatMoney } from '../lib/pricing';
+
+interface Props {
+  view: ComputedPriceView;
+  showOriginalStrike?: boolean;
+}
+
+const { view, showOriginalStrike = true } = Astro.props;
+---
+
+<div>
+  <span class="jcb-price-primary">
+    {view.isDiscountedReference && showOriginalStrike && (
+      <span class="jcb-price-strike" title="归档原价">
+        {view.monthlyEquivalentOriginalCny !== null
+          ? `${formatMoney(view.monthlyEquivalentOriginalCny)}/月`
+          : view.primaryDisplay.includes('一次买断')
+            ? formatMoney(view.originalPriceCny)
+            : `${formatMoney(view.originalPriceCny)}/月`}
+      </span>
+    )}
+    {view.primaryDisplay}
+  </span>
+  {view.discountLabel && (
+    <span class="jcb-code" style="margin-top:3px;">{view.discountLabel}</span>
+  )}
+  {view.secondaryDisplay && (
+    <span class="jcb-price-secondary">{view.secondaryDisplay}</span>
+  )}
+</div>

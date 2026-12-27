@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectName": "2027机场百科",
+  "domain": "2027jichangbaike.ink",
+  "canonicalOrigin": "https://2027jichangbaike.ink/",
+  "projectRoot": "D:\\公司赞助\\2027jichangbaike.ink",
+  "phase": "TASK_01",
+  "masterDirective": {
+    "filename": "最高指令_20261223_最终交付后ZIP备份与冗余清理永久规则更新完整版.txt",
+    "localPath": "C:\\Users\\Administrator\\Desktop\\最高指令_20261223_最终交付后ZIP备份与冗余清理永久规则更新完整版.txt",
+    "bytes": 498298,
+    "lines": 4312,
+    "chars": 204065,
+    "sha256": "CB58058055A719561B228841FF5C124F90EC59B6AA581110FB815348CD7B6C33"
+  },
+  "siteDna": {
+    "archetype": "Porcelain Dictionary & Multi-Volume Reference Almanac (青瓷词典·现代分卷式机场百科)",
+    "cssPrefix": "--jcb-",
+    "classPrefix": "jcb-",
+    "palette": {
+      "canvas": "#F5F7F7",
+      "surface": "#FFFFFF",
+      "celadonTint": "#EAF1F0",
+      "border": "#CEDDDD",
+      "borderStrong": "#9BB2B2",
+      "ink": "#12262A",
+      "inkSecondary": "#354E52",
+      "inkMuted": "#546D70",
+      "accent": "#0B6B73",
+      "accentHover": "#085057",
+      "accentWash": "#DFF0F1",
+      "brass": "#9C6B1E",
+      "brassWash": "#F7EFE0",
+      "footerBg": "#0D1F23"
+    },
+    "typography": {
+      "display": "Source Han Serif SC / Noto Serif SC / Songti SC / Georgia serif",
+      "body": "Noto Sans SC / PingFang SC / Hiragino Sans GB / Microsoft YaHei sans-serif",
+      "mono": "JetBrains Mono / Cascadia Mono / Consolas monospace"
+    },
+    "radiusStyle": "crisp dictionary spine 4px-6px with 3px vertical/top teal spine rules",
+    "heroLayout": "asymmetric dictionary cover (left lookup + intro, right numbered Table of Volumes outline; zero single-brand hero)"
+  },
+  "rulesEnabled": {
+    "brandDisplayRestraint": true,
+    "noSingleBrandHeroBanner": true,
+    "noBrandTopicNav": true,
+    "noRepeatedCommercialBoxes": true,
+    "zeroInternalProdExposure": true,
+    "independentArticlesAndFaqNav": true,
+    "footerSectionsMin": 7,
+    "footerSectionsPlanned": 8,
+    "telegramHandle": "@swbl1100",
+    "telegramUrl": "https://t.me/swbl1100",
+    "bannedOldTelegram": "@ace668811",
+    "hideRssSitemapForeground": true,
+    "huanqiutiOnly80PctDiscount": true,
+    "othersRealOriginalPrice": true,
+    "ban15CnyHuanqiutiPlan": true,
+    "annualMonthlyEquivalentPrimary": true,
+    "batchSizeRule": 50,
+    "pilotArticlesRequiredBeforeBatch": 10,
+    "plannedArticlesTotal": 200,
+    "faqsPerArticle": 10,
+    "faqsPerBrandMin": 10,
+    "faqAnswerMinHanChars": 50,
+    "originalityThresholds": {
+      "normal": 0.10,
+      "ranking_pricing_index": 0.15,
+      "brand_archive": 0.20,
+      "visual_template": 0.10
+    },
+    "zipBackupCleanupOnlyAfterFinalSitePass": true
+  },
+  "pageTypeRegistry": {
+    "/": "normal",
+    "/rankings/": "ranking_pricing_index",
+    "/pricing/": "ranking_pricing_index",
+    "/providers/": "ranking_pricing_index",
+    "/providers/[slug]/": "brand_archive",
+    "/articles/": "normal",
+    "/faq/": "normal",
+    "/tools/": "normal",
+    "/tools/cost-calculator/": "normal",
+    "/tools/compare/": "normal",
+    "/tools/budget-finder/": "normal",
+    "/tools/client-matrix/": "normal",
+    "/topics/": "normal",
+    "/topics/clients/": "normal",
+    "/topics/protocols/": "normal",
+    "/topics/billing/": "normal",
+    "/topics/risks/": "normal",
+    "/methodology/": "normal",
+    "/disclosure/": "normal",
+    "/about/": "normal",
+    "/privacy/": "normal",
+    "/disclaimer/": "normal",
+    "/contact/": "normal"
+  },
+  "ssotDecisions": {
+    "yunjiexianSlug": "yunjixiexian (kept per master directive Part 12 and 26/27 historical brands.json files)",
+    "nullOfficialUrlsCount": 19,
+    "nullCouponsCount": 6,
+    "updatedAffiliateUrls20261220": {
+      "jilianyun": "https://vipmjj01.jlyvipaff.com/#/?code=jwCMOvQO",
+      "guangnianti": "https://gnt001.gntvipaff.cc/#/?code=bB9oEFva"
+    }
+  },
+  "historicalCorpus": {
+    "root": "d:\\公司赞助",
+    "totalSiblingDirs": 53,
+    "withSrcAndDist": 48,
+    "localPreviewOnly": 5,
+    "excludedNonBlog": ["2027jichangbaike.ink", "邮箱地址.txt"]
+  }
+}

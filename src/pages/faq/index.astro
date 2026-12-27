@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { ALL_PUBLISHED_FAQS, BRANDS, SITE_FAQS, BRAND_FAQS } from '../../lib/ssot';
+import { buildBreadcrumbSchema, buildFaqPageSchema } from '../../lib/seo';
+
+const categories = [
+  { key: 'methodology', label: '编撰口径' },
+  { key: 'pricing', label: '资费规则' },
+  { key: 'clients', label: '客户端适配' },
+  { key: 'protocols', label: '线路与协议' },
+  { key: 'risks', label: '风险与避坑' },
+  { key: 'disclosure', label: '合规与披露' },
+  { key: 'navigation', label: '站点使用' },
+  { key: 'brand', label: '品牌专项问答' },
+];
+
+const jsonLd = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '问答中心', path: '/faq/' },
+  ]),
+  buildFaqPageSchema(ALL_PUBLISHED_FAQS),
+];
+---
+
+<BaseLayout
+  title="全站问答中心（FAQ）— 资费规则、协议排错与 20 家品牌问答 | 2027机场百科"
+  description={`完整收录 2027机场百科 ${ALL_PUBLISHED_FAQS.length} 条去重问答（含 ${SITE_FAQS.length} 条全站规则与技术问答、${BRAND_FAQS.length} 条 20 家核心品牌专属问答），支持实时检索与分类筛选。`}
+  canonicalPath="/faq/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '问答中心' }]} />
+      <span class="jcb-code">卷四 · 问答总库</span>
+      <h1 style="margin-top:8px;">全站问答中心（{ALL_PUBLISHED_FAQS.length} 条）</h1>
+      <p class="jcb-page-lead">
+        收编站内编撰口径、计费拆算、平台适配、专线协议与防踩坑常识 {SITE_FAQS.length} 条，叠加二十家服务商专属解答 {BRAND_FAQS.length} 条。既支持按词搜索，也可直接筛选对应分类或品牌。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-filter-bar" data-jcb-faq-filters>
+        <div class="jcb-field" style="flex:2 1 260px;">
+          <label for="fq-keyword">关键词检索</label>
+          <input id="fq-keyword" type="search" placeholder="输入品牌、协议、优惠码或问题关键词…" />
+        </div>
+        <div class="jcb-field">
+          <label for="fq-cat">问答分类</label>
+          <select id="fq-cat">
+            <option value="">全部分类</option>
+            {categories.map((c) => (
+              <option value={c.key}>{c.label}</option>
+            ))}
+          </select>
+        </div>
+        <div class="jcb-field">
+          <label for="fq-brand">限定品牌</label>
+          <select id="fq-brand">
+            <option value="">全部品牌（含通用）</option>
+            {BRANDS.map((b) => (
+              <option value={b.slug}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <p class="jcb-small jcb-muted jcb-mb-2">
+        当前显示：<strong class="jcb-mono" id="fq-count">{ALL_PUBLISHED_FAQS.length}</strong> / {ALL_PUBLISHED_FAQS.length} 条问答
+      </p>
+
+      <div class="jcb-card jcb-mb-3 jcb-prose">
+        <p class="jcb-small jcb-mb-0">
+          <strong>检索引导：</strong>想核对某项费用折算逻辑可先切至「资费规则」；排查桌面或手机订阅失败时优先输入协议名或客户端简称；查阅具体服务商细节时直接用右侧品牌下拉框锁定单家十问十答。本页每条解答均直接展开阅读，无需跳转外链。
+        </p>
+      </div>
+
+      <div id="fq-container">
+        <FaqAccordion items={ALL_PUBLISHED_FAQS} defaultOpenFirst={false} showCategoryBadge={true} />
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var kw = document.getElementById('fq-keyword');
+      var cat = document.getElementById('fq-cat');
+      var brand = document.getElementById('fq-brand');
+      var countEl = document.getElementById('fq-count');
+      var items = Array.prototype.slice.call(document.querySelectorAll('#fq-container .jcb-faq-item'));
+
+      function filter() {
+        var q = (kw.value || '').trim().toLowerCase();
+        var c = cat.value;
+        var b = brand.value;
+        var shown = 0;
+
+        items.forEach(function (el) {
+          var ok = true;
+          if (c && el.getAttribute('data-faq-category') !== c) ok = false;
+          if (b && el.getAttribute('data-faq-brand') !== b) ok = false;
+          if (q && (el.textContent || '').toLowerCase().indexOf(q) === -1) ok = false;
+          el.style.display = ok ? '' : 'none';
+          if (ok) shown++;
+        });
+        if (countEl) countEl.textContent = String(shown);
+      }
+
+      kw.addEventListener('input', filter);
+      cat.addEventListener('change', filter);
+      brand.addEventListener('change', filter);
+    })();
+  </script>
+</BaseLayout>

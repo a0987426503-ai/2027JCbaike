@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const clients = [
+  { name: 'Clash Verge Rev', os: 'Windows / macOS / Linux', core: 'Mihomo', protocols: 'VLESS / Trojan / SS / Hysteria 2', mode: '系统代理 + TUN', note: '桌面端通用程度高，支持可视化规则分流与订阅定期更新。' },
+  { name: 'FlClash', os: 'Windows / macOS / Android', core: 'Mihomo', protocols: 'VLESS / Trojan / SS / Hysteria 2', mode: '系统代理 / VPN / TUN', note: '界面统一轻快，适合跨手机与桌面保持一致操作习惯。' },
+  { name: 'v2rayN', os: 'Windows / Linux', core: 'Xray / sing-box', protocols: 'VLESS / Trojan / SS / Hysteria 2', mode: '系统代理 + TUN', note: '经典桌面工具，调试内核日志与单节点测试直观方便。' },
+  { name: 'v2rayNG', os: 'Android', core: 'Xray', protocols: 'VLESS / Trojan / SS', mode: 'Android VPN 服务', note: '安卓老牌轻量客户端，适合基础导入与分应用代理。' },
+  { name: 'Shadowrocket', os: 'iOS / iPadOS / macOS (M系列)', core: '内置核心', protocols: 'VLESS / Trojan / SS / Hysteria 2', mode: 'iOS VPN', note: '需通过外区 App Store 合法获取，规则生态成熟。' },
+  { name: 'Stash', os: 'iOS / macOS', core: '兼容 Clash 规则', protocols: 'VLESS / Trojan / SS / Hysteria 2', mode: '系统代理 / TUN / VPN', note: '苹果生态付费客户端，擅长规则策略组与仪表盘观测。' },
+  { name: 'sing-box', os: 'Windows / macOS / Linux / iOS / Android', core: 'sing-box', protocols: 'VLESS / Trojan / SS / Hysteria 2', mode: 'TUN / VPN', note: '现代跨平台通用核心，JSON 配置灵活度极高。' },
+  { name: 'Hiddify', os: 'Windows / macOS / Android / iOS', core: 'sing-box', protocols: 'VLESS / Trojan / SS / Hysteria 2', mode: '系统代理 / TUN / VPN', note: '面向新手开箱友好，适合快速导入通用订阅链接。' },
+];
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '分卷工具', path: '/tools/' },
+  { name: '客户端兼容性速查', path: '/tools/client-matrix/' },
+]);
+---
+
+<BaseLayout
+  title="客户端兼容性速查 — 按系统与协议筛选代理软件 | 2027机场百科"
+  description="覆盖 Clash Verge Rev、FlClash、v2rayN、Shadowrocket、Stash、sing-box 与 Hiddify 等常见客户端，支持按系统平台与协议关键词速查。"
+  canonicalPath="/tools/client-matrix/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '分卷工具', href: '/tools/' },
+          { label: '客户端兼容性速查' },
+        ]}
+      />
+      <span class="jcb-code">T-04 · CLIENT MATRIX</span>
+      <h1 style="margin-top:8px;">客户端兼容性速查表</h1>
+      <p class="jcb-page-lead">
+        按操作系统与核心协议快速核对常用开源及苹果生态客户端，具体是否适配某家订阅仍须以实际下发格式与客户端最新内核版本为准。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-filter-bar">
+        <div class="jcb-field">
+          <label for="cm-os">操作系统筛选</label>
+          <select id="cm-os">
+            <option value="">全部平台</option>
+            <option value="Windows">Windows</option>
+            <option value="macOS">macOS</option>
+            <option value="Android">Android</option>
+            <option value="iOS">iOS</option>
+            <option value="Linux">Linux</option>
+          </select>
+        </div>
+        <div class="jcb-field">
+          <label for="cm-kw">协议或名称筛选</label>
+          <input id="cm-kw" type="search" placeholder="如：VLESS / Trojan / Mihomo" />
+        </div>
+      </div>
+
+      <div class="jcb-table-wrap">
+        <table class="jcb-table" id="cm-table">
+          <thead>
+            <tr>
+              <th>客户端</th>
+              <th>常见平台</th>
+              <th>核心 / 架构</th>
+              <th>常见协议支持</th>
+              <th>接管模式</th>
+              <th>适用特征</th>
+            </tr>
+          </thead>
+          <tbody>
+            {clients.map((c) => (
+              <tr data-os={c.os} data-text={`${c.name} ${c.os} ${c.core} ${c.protocols} ${c.note}`.toLowerCase()}>
+                <td style="font-weight:700;">{c.name}</td>
+                <td>{c.os}</td>
+                <td class="jcb-mono jcb-small">{c.core}</td>
+                <td class="jcb-small">{c.protocols}</td>
+                <td class="jcb-small">{c.mode}</td>
+                <td class="jcb-small jcb-muted">{c.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var osSel = document.getElementById('cm-os');
+      var kwEl = document.getElementById('cm-kw');
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#cm-table tbody tr'));
+
+      function apply() {
+        var o = osSel.value;
+        var k = (kwEl.value || '').trim().toLowerCase();
+        rows.forEach(function (tr) {
+          var ok = true;
+          if (o && (tr.getAttribute('data-os') || '').indexOf(o) === -1) ok = false;
+          if (k && (tr.getAttribute('data-text') || '').indexOf(k) === -1) ok = false;
+          tr.style.display = ok ? '' : 'none';
+        });
+      }
+      osSel.addEventListener('change', apply);
+      kwEl.addEventListener('input', apply);
+    })();
+  </script>
+</BaseLayout>

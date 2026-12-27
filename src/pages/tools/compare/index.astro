@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { BRANDS, getPlansForBrand } from '../../../lib/ssot';
+import { computePlanPriceView, formatMoney, formatUnitPrice } from '../../../lib/pricing';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const payload = BRANDS.map((b) => {
+  const plans = getPlansForBrand(b.slug).map((p) => {
+    const v = computePlanPriceView(p);
+    return {
+      name: p.name,
+      cycleType: p.cycleType,
+      primaryDisplay: v.primaryDisplay,
+      secondaryDisplay: v.secondaryDisplay,
+      trafficDisplay: v.trafficDisplay,
+      unitText: formatUnitPrice(v.unitPricePerGbCny),
+      isHqtRef: v.isDiscountedReference,
+      origText: formatMoney(v.originalPriceCny),
+    };
+  });
+  return {
+    rank: b.rank,
+    slug: b.slug,
+    name: b.name,
+    lineType: b.lineType,
+    protocols: b.protocols.join(' / '),
+    couponCode: b.couponCode || '无公开优惠码',
+    officialText: b.officialUrl ? b.officialUrl : '仅保留推广入口',
+    discountPolicyLabel: b.slug === 'huanqiuti' ? '八折参考价（附划线原价）' : '真实归档原价',
+    plans,
+  };
+});
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '分卷工具', path: '/tools/' },
+  { name: '多品牌词条对照表', path: '/tools/compare/' },
+]);
+---
+
+<BaseLayout
+  title="多品牌词条对照表 — 并排比较线路、协议、优惠码与套餐 | 2027机场百科"
+  description="任选两至三家核心机场品牌，在同一表格并排查看位次、线路描述、协议栈、优惠码与完整归档参考套餐。"
+  canonicalPath="/tools/compare/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '分卷工具', href: '/tools/' },
+          { label: '多品牌词条对照表' },
+        ]}
+      />
+      <span class="jcb-code">工具二 · 横向对照</span>
+      <h1 style="margin-top:8px;">多品牌词条对照表</h1>
+      <p class="jcb-page-lead">
+        自由勾选两家或三家词条，放在同一页签里直观比对协议构成、券码状态、档位梯度以及价格核算口径。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-answer-first">
+        <strong>怎么看出真正差异？</strong>别只盯着最低那一档数字：先比对<strong>计费周期覆盖面</strong>（是否兼顾月付试错与不限时备用），再核对<strong>协议兼容性</strong>（有无 Trojan 与 VLESS 双栈以照顾老旧设备），最后留意<strong>公开券码可用性</strong>。
+      </div>
+      <div class="jcb-filter-bar">
+        <div class="jcb-field">
+          <label for="cmp-a">对照词条 A</label>
+          <select id="cmp-a">
+            {BRANDS.map((b) => (
+              <option value={b.slug} selected={b.rank === 1}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+        <div class="jcb-field">
+          <label for="cmp-b">对照词条 B</label>
+          <select id="cmp-b">
+            {BRANDS.map((b) => (
+              <option value={b.slug} selected={b.rank === 2}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+        <div class="jcb-field">
+          <label for="cmp-c">对照词条 C（可选）</label>
+          <select id="cmp-c">
+            <option value="">不添加第三家</option>
+            {BRANDS.map((b) => (
+              <option value={b.slug} selected={b.rank === 3}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div class="jcb-table-wrap">
+        <table class="jcb-table" id="cmp-table">
+          <thead id="cmp-thead"></thead>
+          <tbody id="cmp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ payload }}>
+    (function () {
+      var map = {};
+      payload.forEach(function (item) { map[item.slug] = item; });
+
+      var selA = document.getElementById('cmp-a');
+      var selB = document.getElementById('cmp-b');
+      var selC = document.getElementById('cmp-c');
+      var thead = document.getElementById('cmp-thead');
+      var tbody = document.getElementById('cmp-tbody');
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function render() {
+        var chosen = [selA.value, selB.value, selC.value].filter(Boolean).map(function (k) { return map[k]; }).filter(Boolean);
+        thead.innerHTML = '<tr><th>对比维度</th>' + chosen.map(function (b) {
+          return '<th><a href="/providers/' + esc(b.slug) + '/">#' + b.rank + ' ' + esc(b.name) + '</a></th>';
+        }).join('') + '</tr>';
+
+        var rows = [
+          { label: '综合位次', fn: function (b) { return '第 ' + b.rank + ' 名'; } },
+          { label: '线路描述', fn: function (b) { return esc(b.lineType); } },
+          { label: '协议栈', fn: function (b) { return esc(b.protocols); } },
+          { label: '价格口径', fn: function (b) { return esc(b.discountPolicyLabel); } },
+          { label: '公开优惠码', fn: function (b) { return '<span class="jcb-mono">' + esc(b.couponCode) + '</span>'; } },
+          { label: '套餐档位数量', fn: function (b) { return b.plans.length + ' 档'; } },
+          {
+            label: '全部归档套餐',
+            fn: function (b) {
+              return b.plans.map(function (p) {
+                return '<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed #CEDDDD;">' +
+                  '<strong>' + esc(p.name) + '</strong><br>' +
+                  '<span class="jcb-mono">' + esc(p.primaryDisplay) + '</span> · ' + esc(p.unitText) +
+                  '<div class="jcb-small jcb-muted">' + esc(p.trafficDisplay) + '</div>' +
+                  '</div>';
+              }).join('');
+            },
+          },
+        ];
+
+        tbody.innerHTML = rows.map(function (r) {
+          return '<tr><th style="background:#EAF1F0;white-space:nowrap;">' + esc(r.label) + '</th>' +
+            chosen.map(function (b) { return '<td>' + r.fn(b) + '</td>'; }).join('') +
+            '</tr>';
+        }).join('');
+      }
+
+      [selA, selB, selC].forEach(function (el) { el.addEventListener('change', render); });
+      render();
+    })();
+  </script>
+</BaseLayout>

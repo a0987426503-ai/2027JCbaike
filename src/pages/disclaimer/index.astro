@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '免责声明', path: '/disclaimer/' },
+]);
+---
+
+<BaseLayout
+  title="免责声明与口径边界 | 2027机场百科"
+  description="说明 2027机场百科内容仅供参考、套餐价格以结算页为准、技术内容遵守适用法律法规等免责边界。"
+  canonicalPath="/disclaimer/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '免责声明' }]} />
+      <span class="jcb-code">条款 · 免责界定</span>
+      <h1 style="margin-top:8px;">免责声明与口径边界</h1>
+      <p class="jcb-page-lead">查阅词条、核对价格或参照软件配置指引之前，请花一分钟知晓本站的能力边界与责任范围。</p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-prose">
+      <h2>一、归档信息有时效限制</h2>
+      <p>本站编纂的各家品牌简介、七十八档方案清单、优惠券码与协议标签，均取材于 2026-12 归档截面，初衷是帮助中文读者以同一把尺子理解套餐差异。网络服务行业价格波动频繁，商家随时可能调整容量、停售旧档位或变更续费策略，订购前请一律以对方结算界面最终显示为准。</p>
+
+      <h2>二、独立参考，不代行官方承诺</h2>
+      <p>2027机场百科只是一家第三方资讯整理与比价站点，并非任何被收录服务商的运营主体、股东方或售后受理中心。对于第三方服务能否长期存续、某时段下载速率表现、工单响应快慢及退款条款履约情况，本站均不提供明示或默示担保。</p>
+
+      <h2>三、软件教程与守法使用</h2>
+      <p>站内提及的开源代理核心、订阅格式、分流策略及排错步骤，均面向技术科普与合法工具使用场景。每位读者在部署软件或接入第三方服务时，均应自行评估并遵守所在司法管辖区法律法规以及目标平台的服务协议。</p>
+
+      <h2>四、风险自担与合理防范</h2>
+      <p>对于任何预付订阅决策，本站倡导“小额月付试错、控制单家预付比例、做好核心账号多因素保护”的理性原则。因依赖本站归档信息作出的商业决定而产生的直接或间接损失，本站不承担赔偿责任。</p>
+    </div>
+  </section>
+</BaseLayout>

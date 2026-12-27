@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PriceCell from '../components/PriceCell.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import {
+  BRANDS,
+  SITE_FAQS,
+  getLowestDisplayEntryForBrand,
+  getPlansForBrand,
+} from '../lib/ssot';
+import { TOPIC_VOLUMES, TOOLS_INDEX } from '../data/navigation';
+import { buildWebSiteSchema, buildOrganizationSchema, buildFaqPageSchema } from '../lib/seo';
+
+const top10 = BRANDS.slice(0, 10);
+const homeFaqs = SITE_FAQS.slice(0, 10);
+
+const jsonLd = [
+  buildWebSiteSchema(),
+  buildOrganizationSchema(),
+  buildFaqPageSchema(homeFaqs),
+];
+---
+
+<BaseLayout
+  title="2027机场百科 — 机场推荐词典、品牌档案与资费成本参照库"
+  description="2027机场百科以分卷词典形式收录 20 家核心机场品牌档案、78 档归档参考套餐、客户端与协议知识及全站问答库，提供透明的排位说明与单 GB 成本比价工具。"
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <!-- Asymmetric Dictionary Cover Hero (zero single-brand banner) -->
+  <section class="jcb-hero" aria-label="百科封面">
+    <div class="jcb-container jcb-hero-grid">
+      <div class="jcb-cover-left">
+        <span class="jcb-code">丙午岁末 · 词典总编</span>
+        <h1 style="margin-top:10px;">像查阅词典一样，<br />理清机场选购、资费与协议</h1>
+        <p class="jcb-hero-subtitle">
+          集中归档 20 家核心服务商的真实套餐结构、协议标签、计费重置规则与选型边界，让每一次比较都建立在可追溯的账面口径之上。
+        </p>
+
+        <form action="/search/" method="get" class="jcb-lookup-form" role="search" aria-label="站内词条检索">
+          <input
+            type="search"
+            name="q"
+            class="jcb-lookup-input"
+            placeholder="检索品牌、协议或套餐…"
+            aria-label="检索词条"
+          />
+          <button type="submit" class="jcb-btn jcb-btn-primary">检索词条</button>
+        </form>
+
+        <p class="jcb-small jcb-muted" style="margin:0;">
+          快速翻阅：<a href="/rankings/">排行名录</a> · <a href="/pricing/">资费索引</a> · <a href="/articles/">文章目录</a> · <a href="/faq/">问答中心</a>
+        </p>
+      </div>
+
+      <aside class="jcb-volume-card" aria-label="百科卷目总览">
+        <div class="jcb-volume-card-title">
+          <span>百科分卷索引</span>
+          <span class="jcb-small jcb-muted">五卷目录</span>
+        </div>
+        <dl class="jcb-slip-meta" style="border-top:none;padding-top:0;gap:10px 12px;">
+          <dt><span class="jcb-code">卷一</span></dt>
+          <dd><a href="/rankings/" style="color:var(--jcb-ink);font-weight:600;">综合排行与核心品牌词典</a><div class="jcb-small jcb-muted">20 家独立档案</div></dd>
+          <dt><span class="jcb-code">卷二</span></dt>
+          <dd><a href="/pricing/" style="color:var(--jcb-ink);font-weight:600;">套餐资费与月均成本索引</a><div class="jcb-small jcb-muted">78 档账面对照</div></dd>
+          <dt><span class="jcb-code">卷三</span></dt>
+          <dd><a href="/topics/" style="color:var(--jcb-ink);font-weight:600;">客户端、线路协议与风控志</a><div class="jcb-small jcb-muted">四章科普手册</div></dd>
+          <dt><span class="jcb-code">卷四</span></dt>
+          <dd><a href="/faq/" style="color:var(--jcb-ink);font-weight:600;">全站问答与实操排错索引</a><div class="jcb-small jcb-muted">224 条去重问答</div></dd>
+          <dt><span class="jcb-code">卷五</span></dt>
+          <dd><a href="/articles/" style="color:var(--jcb-ink);font-weight:600;">正式文章总目录与专题导读</a><div class="jcb-small jcb-muted">按卷编排检索</div></dd>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Distinctive Dictionary Slip-Index Deck (NOT a generic table!) -->
+  <section class="jcb-section" aria-labelledby="jcb-home-rank-title">
+    <div class="jcb-container">
+      <div class="jcb-section-head">
+        <div>
+          <span class="jcb-section-kicker">卷一 · 词条卡片速览</span>
+          <h2 id="jcb-home-rank-title">综合排名前十词条卡</h2>
+        </div>
+        <a href="/rankings/" class="jcb-btn jcb-btn-outline jcb-btn-sm">展开全部 20 家名录 →</a>
+      </div>
+
+      <div class="jcb-slip-grid">
+        {top10.map((b) => {
+          const lowest = getLowestDisplayEntryForBrand(b.slug);
+          const count = getPlansForBrand(b.slug).length;
+          return (
+            <article class="jcb-slip">
+              <div class="jcb-slip-head">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <span class={`jcb-rank-num ${b.rank === 1 ? 'is-top' : ''}`}>#{b.rank}</span>
+                  <h3 style="margin:0;font-size:1.18rem;">
+                    <a href={`/providers/${b.slug}/`} style="color:var(--jcb-ink);">{b.name}</a>
+                  </h3>
+                </div>
+                <span class="jcb-tag jcb-tag-muted">{count} 档方案</span>
+              </div>
+
+              <dl class="jcb-slip-meta">
+                <dt>线路标签</dt>
+                <dd>{b.lineType}</dd>
+                <dt>协议支持</dt>
+                <dd class="jcb-mono jcb-small">{b.protocols.join(' / ')}</dd>
+                <dt>起始参考</dt>
+                <dd>{lowest && <PriceCell view={lowest.view} />}</dd>
+              </dl>
+
+              <div class="jcb-slip-foot">
+                <span class="jcb-small jcb-muted">
+                  {b.couponCode ? `公开券码：${b.couponCode}` : '按原价裸价归档'}
+                </span>
+                <a href={`/providers/${b.slug}/`} class="jcb-btn jcb-btn-subtle jcb-btn-sm">翻阅词条 →</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <p class="jcb-footnote">
+        排位说明：名录包含预设业务位次与一次性持久化随机分组，不等同于实时测速排名。价格均源自 2026-12 归档快照，实际成交金额及优惠条件以服务商结算页为准。完整说明见 <a href="/methodology/">编撰与排名方法论</a> 及 <a href="/disclosure/">商业合作披露</a>。
+      </p>
+    </div>
+  </section>
+
+  <!-- 4 Encyclopedia Decision Tools -->
+  <section class="jcb-section jcb-section-alt" aria-labelledby="jcb-home-tools-title">
+    <div class="jcb-container">
+      <div class="jcb-section-head">
+        <div>
+          <span class="jcb-section-kicker">卷二 · 核算工具架</span>
+          <h2 id="jcb-home-tools-title">分卷账面核算与比价工具</h2>
+        </div>
+        <a href="/tools/" class="jcb-btn jcb-btn-outline jcb-btn-sm">进入工具中心 →</a>
+      </div>
+
+      <div class="jcb-grid-4">
+        {TOOLS_INDEX.map((tool) => (
+          <article class="jcb-card jcb-card-spine" style="display:flex;flex-direction:column;">
+            <span class="jcb-code" style="align-self:flex-start;">{tool.code}</span>
+            <h3 class="jcb-mt-2" style="margin-bottom:8px;">
+              <a href={tool.href} style="color:var(--jcb-ink);">{tool.title}</a>
+            </h3>
+            <p class="jcb-small jcb-muted jcb-mb-2">{tool.desc}</p>
+            <a href={tool.href} class="jcb-small" style="font-weight:600;margin-top:auto;">打开工具 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Knowledge Volumes -->
+  <section class="jcb-section" aria-labelledby="jcb-home-topics-title">
+    <div class="jcb-container">
+      <div class="jcb-section-head">
+        <div>
+          <span class="jcb-section-kicker">卷三 · 技术知识编</span>
+          <h2 id="jcb-home-topics-title">百科技术卷目</h2>
+        </div>
+        <a href="/topics/" class="jcb-btn jcb-btn-outline jcb-btn-sm">浏览全部专题 →</a>
+      </div>
+
+      <div class="jcb-grid-2">
+        {TOPIC_VOLUMES.map((vol) => (
+          <article class="jcb-card">
+            <span class="jcb-code">{vol.code}</span>
+            <h3 class="jcb-mt-2" style="margin-bottom:8px;">
+              <a href={vol.href} style="color:var(--jcb-ink);">{vol.title}</a>
+            </h3>
+            <p class="jcb-small jcb-muted jcb-mb-2">{vol.desc}</p>
+            <a href={vol.href} class="jcb-small" style="font-weight:600;">阅读本卷 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Curated Encyclopedia FAQs (1:1 with FAQPage JSON-LD) -->
+  <section class="jcb-section jcb-section-alt" aria-labelledby="jcb-home-faq-title">
+    <div class="jcb-container">
+      <div class="jcb-section-head">
+        <div>
+          <span class="jcb-section-kicker">卷四 · 编者释疑</span>
+          <h2 id="jcb-home-faq-title">精选百科问答</h2>
+        </div>
+        <a href="/faq/" class="jcb-btn jcb-btn-outline jcb-btn-sm">进入全站问答中心 →</a>
+      </div>
+
+      <FaqAccordion items={homeFaqs} defaultOpenFirst={true} showCategoryBadge={true} />
+    </div>
+  </section>
+</BaseLayout>

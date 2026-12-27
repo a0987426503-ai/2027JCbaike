@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '技术卷目', path: '/topics/' },
+  { name: '线路架构与协议词条', path: '/topics/protocols/' },
+]);
+---
+
+<BaseLayout
+  title="线路架构与协议词条卷 — IEPL、IPLC、BGP 与 VLESS/Trojan 辨析 | 2027机场百科"
+  description="客观看待服务商页面上的专线与协议名词：解释 IEPL、IPLC、BGP 多线中转、VLESS、Trojan 与流量倍率对实际使用体验的影响边界。"
+  canonicalPath="/topics/protocols/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '技术卷目', href: '/topics/' }, { label: '线路架构与协议词条' }]} />
+      <span class="jcb-code">VOL.03-2 · PROTOCOLS</span>
+      <h1 style="margin-top:8px;">线路架构与协议词条</h1>
+      <p class="jcb-page-lead">
+        将常见的商业线路名词与底层传输协议拆开解读，区分技术定义与实际网络表现之间的距离。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-prose">
+      <div class="jcb-answer-first">
+        <strong>核心提示：</strong>服务商详情页上的 IEPL、IPLC 与协议名称属于公开规格标签，并不直接等同于无条件高速或零波动。晚高峰实际体验仍取决于节点并发负载、入口运营商互联与用户本地网络质量。
+      </div>
+
+      <h2>IEPL、IPLC 与 BGP 中转的概念边界</h2>
+      <p><strong>IPLC</strong> 指国际私用出租线路，点对点物理路径相对可控；<strong>IEPL</strong> 属于以太网专线架构，在多点互联和二层调度上具备弹性；<strong>BGP 多线中转</strong> 则强调国内入口侧多运营商动态选路，以缩短电信、联通、移动跨网接入延迟。普通用户选型时，不必迷信某单一名词，更重要的是在月付周期内观察所在地区运营商的实际晚高峰稳定性。</p>
+
+      <h2>VLESS 与 Trojan 协议栈对照</h2>
+      <p>在本站收录的 20 家核心品牌中，绝大多数标注采用 VLESS 协议，另有极连云、灵动云与浪网同时标注了 VLESS + Trojan 双协议。VLESS 结构简洁、开销轻量，多搭配 TLS 或 Reality 使用；Trojan 以常见 HTTPS 特征伪装著称，在老旧版本客户端中兼容覆盖更广。两者本身均不是网速上限决定因素，保持客户端内核更新更为关键。</p>
+
+      <h2>不可忽视的隐性参数：流量倍率</h2>
+      <p>如果某条高阶节点标注为 2 倍率或 5 倍率，意味着实际传输 1 GB 数据时会扣减 2 GB 或 5 GB 套餐余额。查看 <a href="/pricing/">资费索引</a> 的标称单价时，应当养成核对服务商面板内主力地区节点是否维持 1 倍计费的习惯，再配合 <a href="/tools/cost-calculator/">单 GB 成本计算器</a> 的“倍率修正”选项评估真实开销。</p>
+    </div>
+  </section>
+</BaseLayout>

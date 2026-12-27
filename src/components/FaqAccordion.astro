@@ -1,0 +1,37 @@
+---
+import type { FaqItem } from '../lib/schema';
+
+interface Props {
+  items: FaqItem[];
+  defaultOpenFirst?: boolean;
+  showCategoryBadge?: boolean;
+}
+
+const { items, defaultOpenFirst = false, showCategoryBadge = false } = Astro.props;
+---
+
+<div class="jcb-faq-list" data-jcb-faq-list>
+  {items.map((item, idx) => (
+    <details
+      class="jcb-faq-item"
+      open={defaultOpenFirst && idx === 0}
+      data-faq-id={item.id}
+      data-faq-category={item.category}
+      data-faq-brand={item.brandSlug || ''}
+    >
+      <summary>
+        <span>
+          {showCategoryBadge && (
+            <span class="jcb-tag jcb-tag-muted" style="margin-right:8px;vertical-align:1px;">
+              {item.categoryLabel}
+            </span>
+          )}
+          {item.question}
+        </span>
+      </summary>
+      <div class="jcb-faq-answer">
+        <p>{item.answer}</p>
+      </div>
+    </details>
+  ))}
+</div>

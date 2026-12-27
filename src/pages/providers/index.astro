@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PriceCell from '../../components/PriceCell.astro';
+import { BRANDS, BRAND_PROFILES, getLowestDisplayEntryForBrand, getPlansForBrand } from '../../lib/ssot';
+import { buildBreadcrumbSchema, buildItemListSchema } from '../../lib/seo';
+
+const profileMap = new Map(BRAND_PROFILES.map((p) => [p.slug, p]));
+
+const jsonLd = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '品牌词典', path: '/providers/' },
+  ]),
+  buildItemListSchema(
+    '2027机场百科 20 家核心品牌词典',
+    BRANDS.map((b) => ({
+      position: b.rank,
+      name: b.name,
+      path: `/providers/${b.slug}/`,
+    })),
+  ),
+];
+---
+
+<BaseLayout
+  title="20 家机场品牌词典 — 独立词条档案索引 | 2027机场百科"
+  description="浏览 2027机场百科收录的 20 家核心机场品牌词条，统一呈现档位数量、协议栈、线路属性、优惠码与独立问答入口。"
+  canonicalPath="/providers/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '品牌词典' }]} />
+      <span class="jcb-code">卷一 · 品牌词典</span>
+      <h1 style="margin-top:8px;">20 家核心品牌词典总表</h1>
+      <p class="jcb-page-lead">
+        每家服务商独立成篇，统一采用「正文详述 + 右侧速览信息盒 + 专属十问十答」词条结构，便于横跨协议栈、档位跨度与周期灵活性快速检索。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-answer-first">
+        <strong>编排导览：</strong>想要同时兼顾老式与新型订阅格式，优先留意具备双协议支持的词条（如<strong>极连云</strong>、<strong>灵动云</strong>与<strong>浪网</strong>）；需要跨季灵活调配额度的读者，重点查看<strong>闪跃</strong>、<strong>暮光加速</strong>与<strong>灵动云</strong>的年度总量池；偏爱极简轻度留守的用户则可单独核查<strong>快狸</strong>的单档年付。
+      </div>
+      <div class="jcb-grid-3">
+        {BRANDS.map((b) => {
+          const prof = profileMap.get(b.slug);
+          const lowest = getLowestDisplayEntryForBrand(b.slug);
+          const planCount = getPlansForBrand(b.slug).length;
+          return (
+            <article class="jcb-card jcb-card-spine" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                  <span class={`jcb-rank-num ${b.rank === 1 ? 'is-top' : ''}`}>#{b.rank}</span>
+                  <span class="jcb-code">{prof?.volumeCode || `A-${String(b.rank).padStart(2, '0')}`}</span>
+                </div>
+                <h2 style="font-size:1.22rem;margin-bottom:6px;">
+                  <a href={`/providers/${b.slug}/`} style="color:var(--jcb-ink);">{b.name}</a>
+                </h2>
+                <p class="jcb-small jcb-muted jcb-mb-2">{prof?.tagline}</p>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                  <span class="jcb-tag">{b.protocols.join(' + ')}</span>
+                  <span class="jcb-tag jcb-tag-muted">{planCount} 档参考方案</span>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--jcb-border);padding-top:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;">
+                <div>
+                  <div class="jcb-small jcb-muted">起始参考</div>
+                  {lowest && <PriceCell view={lowest.view} />}
+                </div>
+                <a href={`/providers/${b.slug}/`} class="jcb-btn jcb-btn-subtle jcb-btn-sm">查阅词条 →</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="jcb-card jcb-mt-4 jcb-prose">
+        <h2 style="font-size:1.22rem;">词条页的三种常规阅读切口</h2>
+        <p class="jcb-small"><strong>按档位跨度切入：</strong>若你习惯从极小额试水一路无缝升级到大容量，优先阅读拥有五档以上的服务商（例如环球梯十档、大佬云七档、闪跃六档、榴莲云五档）；若嫌挑选耗费精力，云界线、可信云、速界与边缘节点的双档精简结构反而更利落。</p>
+        <p class="jcb-small"><strong>按有无独立主域切入：</strong>当前归档截面中仅有光速云额外登记了独立无参网站域名，其余各家一律诚实保留合规推广地址，读者访问前可先通过页脚或披露说明核清外链属性。</p>
+        <p class="jcb-small jcb-mb-0"><strong>按优惠券透明程度切入：</strong>有公开券码的十四家服务商均可一键复制并在结算界面实核适用期；没有公开券码的六家则直接拿裸价参评，绝不虚构所谓隐藏折扣。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

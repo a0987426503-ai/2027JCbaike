@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '商业合作与推广披露', path: '/disclosure/' },
+]);
+---
+
+<BaseLayout
+  title="商业合作与推广披露 — 推广链接与编辑独立性说明 | 2027机场百科"
+  description="说明 2027机场百科部分出站链接的推广合作关系、佣金属性、价格展示规则以及不冒充服务商官方的边界。"
+  canonicalPath="/disclosure/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '商业合作与推广披露' }]} />
+      <span class="jcb-code">编撰规范 · 披露</span>
+      <h1 style="margin-top:8px;">商业合作与推广披露</h1>
+      <p class="jcb-page-lead">
+        本站不掩饰合作属性，亦不在每个阅读段落反复堆砌刺眼警示条；在此集中、直白地交代商业模式与独立底线。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-prose">
+      <h2>一、站点维护成本与佣金来源</h2>
+      <p>在各家词条信息盒内标注的「前往服务页」外链多携带邀请参数。若读者点击并完成订购，本站有机会按合作协议获得一笔推广佣金，该收入用于覆盖域名续费、静态资源托管、日常勘误校对与内容编撰开销。</p>
+      <p>我们坚持原样透传目标链接里的域名、路径、哈希段及邀请码，绝不搭建黑箱跳转层，并为全部合作外链统一附加 <code>target="_blank"</code> 及 <code>rel="nofollow sponsored noopener noreferrer"</code> 声明，方便浏览器与搜索引擎准确识别关系。</p>
+
+      <h2>二、哪些内容绝不受合作左右？</h2>
+      <ul>
+        <li>各品牌归档原始价、计费周期、重置规则与优惠码记录均严格忠于可核验来源，不因佣金高低篡改数值；</li>
+        <li>本站不充当任何第三方服务商的官方代表，不承诺退款结果、零记录隐私等级或跨年持续运营；</li>
+        <li>页面文案刻意克制，不使用夸大诱导词汇催促读者下单长期年付包。</li>
+      </ul>
+
+      <h2>三、对读者的务实建议</h2>
+      <p>无论是否通过本站链接前往，建议先仔细阅读目标站点的最新服务协议，并结合自身月度需求从轻量月付开始体验。如发现外链异常或参数变动，欢迎通过 <a href="/contact/">联系与勘误反馈</a> 页面告知我们。</p>
+    </div>
+  </section>
+</BaseLayout>

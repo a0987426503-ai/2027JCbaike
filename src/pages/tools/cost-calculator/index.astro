@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '分卷工具', path: '/tools/' },
+  { name: '单 GB 成本计算器', path: '/tools/cost-calculator/' },
+]);
+---
+
+<BaseLayout
+  title="单 GB 成本计算器 — 月付、年付与不限时买断口径折算 | 2027机场百科"
+  description="输入实付金额、计费周期与流量额度，自动区分按月重置年付、全年共用总流量与一次性买断包，计算准确的单 GB 成本与月均开销。"
+  canonicalPath="/tools/cost-calculator/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '分卷工具', href: '/tools/' },
+          { label: '单 GB 成本计算器' },
+        ]}
+      />
+      <span class="jcb-code">工具一 · 成本算盘</span>
+      <h1 style="margin-top:8px;">单 GB 成本计算器</h1>
+      <p class="jcb-page-lead">
+        把费用月均摊销与真实流量池分开计算，避免把整年共用池误除以十二个月，同时预留节点倍率折算栏位。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+    <div class="jcb-grid-2">
+      <div class="jcb-card jcb-card-spine">
+        <h2 style="font-size:1.18rem;">输入套餐参数</h2>
+        <div class="jcb-field jcb-mb-2">
+          <label for="cc-cycle">计费与流量模式</label>
+          <select id="cc-cycle">
+            <option value="monthly">月付（按月重置）</option>
+            <option value="annual_reset">年付（每月重置指定 GB）</option>
+            <option value="annual_total">年付（全年共用总流量）</option>
+            <option value="onetime">一次性不限时买断</option>
+          </select>
+        </div>
+        <div class="jcb-field jcb-mb-2">
+          <label for="cc-price">实际支付金额（元 CNY）</label>
+          <input id="cc-price" type="number" min="0.01" step="0.1" value="96" />
+        </div>
+        <div class="jcb-field jcb-mb-2">
+          <label for="cc-gb" id="cc-gb-label">标称流量配额（GB）</label>
+          <input id="cc-gb" type="number" min="1" step="1" value="60" />
+        </div>
+        <div class="jcb-field">
+          <label for="cc-mult">主力节点流量倍率（默认 1）</label>
+          <input id="cc-mult" type="number" min="0.1" step="0.1" value="1" />
+        </div>
+      </div>
+
+      <div class="jcb-card" aria-live="polite">
+        <h2 style="font-size:1.18rem;">核算结果</h2>
+        <dl class="jcb-infobox-dl">
+          <div class="jcb-infobox-row" style="grid-template-columns:130px 1fr;">
+            <dt>有效折算总量</dt>
+            <dd class="jcb-mono" id="cc-out-total">—</dd>
+          </div>
+          <div class="jcb-infobox-row" style="grid-template-columns:130px 1fr;">
+            <dt>折合月均费用</dt>
+            <dd class="jcb-mono" id="cc-out-monthly">—</dd>
+          </div>
+          <div class="jcb-infobox-row" style="grid-template-columns:130px 1fr;">
+            <dt>名义单 GB 成本</dt>
+            <dd class="jcb-mono" style="font-weight:700;color:var(--jcb-accent-hover);" id="cc-out-unit">—</dd>
+          </div>
+          <div class="jcb-infobox-row" style="grid-template-columns:130px 1fr;">
+            <dt>倍率修正单价</dt>
+            <dd class="jcb-mono" id="cc-out-real">—</dd>
+          </div>
+        </dl>
+        <p class="jcb-small jcb-muted" id="cc-out-note"></p>
+      </div>
+    </div>
+
+    <div class="jcb-card jcb-mt-4 jcb-prose">
+      <h2 style="font-size:1.22rem;">三类常见误算示例解析</h2>
+      <p class="jcb-small"><strong>示例甲（按月重置型年付）：</strong>若某档年费一次性支付 96 元、每月重计 60GB，则费用折合每月 8 元，全年累计可调用 720GB，名义单价约 0.133 元每吉字节；但当月没用完的额度不会结转到次月。</p>
+      <p class="jcb-small"><strong>示例乙（全年共用总池）：</strong>若某档年费支付 109 元、整年共享 70GB，则费用折合每月约 9.08 元，但流量总数依然只是 70GB，适合淡季几乎不用、旺季集中消耗的弹性用户，切忌误当作每月都能用 70GB。</p>
+      <p class="jcb-small"><strong>示例丙（高倍率专线节点）：</strong>名义单价再低的套餐，一旦主力常用地区长期处于 2 倍或 3 倍扣费系数，真实可用容量便会缩水为二分之一或三分之一，因此在决策前务必填入面板实际倍率复核。</p>
+    </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var cyc = document.getElementById('cc-cycle');
+      var price = document.getElementById('cc-price');
+      var gb = document.getElementById('cc-gb');
+      var mult = document.getElementById('cc-mult');
+      var gbLabel = document.getElementById('cc-gb-label');
+      var oTotal = document.getElementById('cc-out-total');
+      var oMonthly = document.getElementById('cc-out-monthly');
+      var oUnit = document.getElementById('cc-out-unit');
+      var oReal = document.getElementById('cc-out-real');
+      var oNote = document.getElementById('cc-out-note');
+
+      function fmt(n, d) {
+        return Number.isFinite(n) ? n.toFixed(d) : '—';
+      }
+
+      function calc() {
+        var mode = cyc.value;
+        var p = parseFloat(price.value);
+        var g = parseFloat(gb.value);
+        var m = parseFloat(mult.value) || 1;
+        if (!(p > 0) || !(g > 0) || !(m > 0)) {
+          oTotal.textContent = oMonthly.textContent = oUnit.textContent = oReal.textContent = '—';
+          return;
+        }
+        var totalGb = g;
+        var monthlyFee = '不适用（一次买断）';
+        var note = '';
+
+        if (mode === 'monthly') {
+          gbLabel.textContent = '每月重置流量（GB）';
+          totalGb = g;
+          monthlyFee = '¥' + fmt(p, 2) + ' / 月';
+          note = '按当月重置配额直接核算；当月未用完流量通常不结转。';
+        } else if (mode === 'annual_reset') {
+          gbLabel.textContent = '每月重置流量（GB）';
+          totalGb = g * 12;
+          monthlyFee = '约 ¥' + fmt(p / 12, 2) + ' / 月（全年一次付 ¥' + fmt(p, 2) + '）';
+          note = '按 12 个重置周期合计 ' + totalGb + ' GB 计算名义单价。';
+        } else if (mode === 'annual_total') {
+          gbLabel.textContent = '全年共用总流量（GB）';
+          totalGb = g;
+          monthlyFee = '约 ¥' + fmt(p / 12, 2) + ' / 月（全年一次付 ¥' + fmt(p, 2) + '）';
+          note = '费用按 12 个月折算月均，但流量为全年共用 ' + g + ' GB 总量池，不会折算成每月流量。';
+        } else {
+          gbLabel.textContent = '买断总流量（GB）';
+          totalGb = g;
+          note = '一次性不限时买断不套用按月费用折算，适合低频或应急场景。';
+        }
+
+        var unit = p / totalGb;
+        var realGb = totalGb / m;
+        var realUnit = p / realGb;
+        oTotal.textContent = totalGb + ' GB';
+        oMonthly.textContent = monthlyFee;
+        oUnit.textContent = '¥' + fmt(unit, 3) + ' / GB';
+        oReal.textContent = '¥' + fmt(realUnit, 3) + ' / GB（实际可用约 ' + fmt(realGb, 1) + ' GB）';
+        oNote.textContent = note;
+      }
+
+      [cyc, price, gb, mult].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      calc();
+    })();
+  </script>
+</BaseLayout>

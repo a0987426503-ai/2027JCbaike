@@ -1,0 +1,111 @@
+---
+import '../styles/global.css';
+import SeoHead from '../components/SeoHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      ogType={ogType}
+      noindex={noindex}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body>
+    <a href="#jcb-main" class="jcb-skip">跳至正文内容</a>
+    <SiteHeader currentPath={canonicalPath} />
+    <main id="jcb-main" data-pagefind-body>
+      <slot />
+    </main>
+    <SiteFooter />
+    <script is:inline>
+      (function () {
+        var btn = document.querySelector('[data-jcb-menu-toggle]');
+        var drawer = document.querySelector('[data-jcb-mobile-drawer]');
+        if (btn && drawer) {
+          btn.addEventListener('click', function () {
+            var open = drawer.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+          document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && drawer.classList.contains('is-open')) {
+              drawer.classList.remove('is-open');
+              btn.setAttribute('aria-expanded', 'false');
+              btn.focus();
+            }
+          });
+        }
+
+        function legacyCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        document.addEventListener('click', function (ev) {
+          var target = ev.target;
+          if (!(target instanceof Element)) return;
+          var copyBtn = target.closest('[data-copy-code]');
+          if (!copyBtn) return;
+          var code = copyBtn.getAttribute('data-copy-code') || '';
+          var origLabel = copyBtn.getAttribute('data-orig-label') || copyBtn.textContent || '复制';
+          if (!copyBtn.getAttribute('data-orig-label')) {
+            copyBtn.setAttribute('data-orig-label', origLabel);
+          }
+
+          function reportResult(ok) {
+            copyBtn.textContent = ok ? '已复制' : '请手动复制';
+            setTimeout(function () {
+              copyBtn.textContent = origLabel;
+            }, 1800);
+          }
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(code).then(
+              function () { reportResult(true); },
+              function () { reportResult(legacyCopy(code)); }
+            );
+          } else {
+            reportResult(legacyCopy(code));
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

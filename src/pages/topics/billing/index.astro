@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '技术卷目', path: '/topics/' },
+  { name: '套餐计费与成本算法', path: '/topics/billing/' },
+]);
+---
+
+<BaseLayout
+  title="套餐计费与成本算法卷 — 年付月均、全年总量与买断包详解 | 2027机场百科"
+  description="拆解机场订阅中四类常见计费与重置模式，避免混淆月均费用折算与全年共用总流量，建立可横比的成本评估框架。"
+  canonicalPath="/topics/billing/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '技术卷目', href: '/topics/' }, { label: '套餐计费与成本算法' }]} />
+      <span class="jcb-code">VOL.03-3 · BILLING</span>
+      <h1 style="margin-top:8px;">套餐计费与成本算法</h1>
+      <p class="jcb-page-lead">
+        把“月付重置”“年付按月重置”“全年共用总量”与“一次性不限时买断”放进统一坐标系，看清真实支出与潜在浪费。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-prose">
+      <div class="jcb-answer-first">
+        <strong>核算铁律：</strong>年付总价除以 12 只能用来比较<strong>月均费用</strong>，绝不能用来把“全年共用总流量”除以 12 冒充每月重置额度，也不代表可以按月分期付款。
+      </div>
+
+      <div class="jcb-table-wrap jcb-mb-3">
+        <table class="jcb-table">
+          <thead>
+            <tr>
+              <th>计费模式</th>
+              <th>流量清零规则</th>
+              <th>资金锁定</th>
+              <th>适配人群</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>月付重置</strong></td>
+              <td>每月清零重置</td>
+              <td>低（单月试错）</td>
+              <td>首次接触品牌、注重弹性进退或月度波动较大的读者</td>
+            </tr>
+            <tr>
+              <td><strong>年付按月重置</strong></td>
+              <td>每月清零重置，全年 12 期</td>
+              <td>较高（一次预付全年）</td>
+              <td>已完成体验验证、每月用量长期稳定的轻中度用户</td>
+            </tr>
+            <tr>
+              <td><strong>年付全年共用总量</strong></td>
+              <td>全年池内自由调度，年底到期</td>
+              <td>较高（一次预付全年）</td>
+              <td>平时轻度查阅、偶尔出差或集中大下载的弹性需求用户</td>
+            </tr>
+            <tr>
+              <td><strong>一次性不限时买断</strong></td>
+              <td>不按月清零，用完为止</td>
+              <td>中等（视总价而定）</td>
+              <td>极低频备用、多通道兜底、不希望月租空转人群</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>从“单价最低”转向“有效利用率最高”</h2>
+      <p>许多读者在选购时容易被大流量套餐的低单 GB 价格吸引，但如果每月实际只用 40 GB，买一档 500 GB 月付反而推高了真实单位成本。建议结合 <a href="/tools/budget-finder/">预算与周期筛选器</a> 按自身实际需求设置下限，优先选择浪费最小、周期风险可控的档位。</p>
+    </div>
+  </section>
+</BaseLayout>

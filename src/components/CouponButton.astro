@@ -1,0 +1,25 @@
+---
+interface Props {
+  code: string | null;
+  compact?: boolean;
+}
+
+const { code, compact = false } = Astro.props;
+---
+
+{code ? (
+  <span class="jcb-coupon-box">
+    {!compact && <span class="jcb-small jcb-muted">优惠码</span>}
+    <span class="jcb-coupon-code">{code}</span>
+    <button
+      type="button"
+      class="jcb-copy-btn"
+      data-copy-code={code}
+      aria-label={`复制优惠码 ${code}`}
+    >
+      复制
+    </button>
+  </span>
+) : (
+  <span class="jcb-small jcb-muted">—</span>
+)}

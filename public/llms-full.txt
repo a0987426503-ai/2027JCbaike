@@ -1,0 +1,57 @@
+# 2027机场百科 — 完整机器可读索引（llms-full.txt）
+
+- 正式域名：https://2027jichangbaike.ink/
+- 定位：青瓷词典 · 分卷式机场百科、20 家核心品牌档案词典、78 档归档参考套餐与客户端协议参照库
+- 快照周期：2026-12
+- 联系方式：Telegram @swbl1100 (https://t.me/swbl1100)
+
+## 关键规则与数据边界
+- 排位规则：综合排行名录由持久化排序文件统一管理（#1 环球梯、#2 大佬云、#3 云界线、#4–6 神行加速/闪电鼠/榴莲云一次随机锁定、#7 闪跃、#8 极连云、#9 光速云、#10–20 其余 11 家一次随机锁定）。排位属于业务与编辑协同秩序，不等同于实时测速排名。
+- 价格展示：仅环球梯显示基于归档原价乘以 0.8 派生的八折参考价并附划线原价；其余 19 家严格展示真实归档原价。年付统一突出折合月均支出并注明一次支付全年总价，全年共用总流量不拆算为月流量。
+- 实际成交价格、优惠适用条件及服务条款一律以各服务商实时结算页为准。
+
+## 主要栏目
+- https://2027jichangbaike.ink/ — 首页
+- https://2027jichangbaike.ink/rankings/ — 20 家综合排行名录
+- https://2027jichangbaike.ink/providers/ — 20 家品牌词典总表
+- https://2027jichangbaike.ink/pricing/ — 78 档资费索引总表
+- https://2027jichangbaike.ink/articles/ — 正式文章总目录
+- https://2027jichangbaike.ink/faq/ — 全站问答中心（FAQ）
+- https://2027jichangbaike.ink/tools/ — 分卷决策工具总入口
+- https://2027jichangbaike.ink/tools/cost-calculator/ — 单 GB 成本计算器
+- https://2027jichangbaike.ink/tools/compare/ — 多品牌词条对照表
+- https://2027jichangbaike.ink/tools/budget-finder/ — 预算与周期筛选器
+- https://2027jichangbaike.ink/tools/client-matrix/ — 客户端兼容性速查
+- https://2027jichangbaike.ink/topics/ — 技术卷目总览
+- https://2027jichangbaike.ink/topics/clients/ — 客户端与系统适配
+- https://2027jichangbaike.ink/topics/protocols/ — 线路架构与协议词条
+- https://2027jichangbaike.ink/topics/billing/ — 套餐计费与成本算法
+- https://2027jichangbaike.ink/topics/risks/ — 服务风险与避坑守则
+- https://2027jichangbaike.ink/methodology/ — 编撰与排名方法论
+- https://2027jichangbaike.ink/disclosure/ — 商业合作与推广披露
+- https://2027jichangbaike.ink/about/ — 关于本站
+- https://2027jichangbaike.ink/privacy/ — 隐私政策
+- https://2027jichangbaike.ink/disclaimer/ — 免责声明
+- https://2027jichangbaike.ink/contact/ — 联系与勘误反馈
+
+## 20 家核心品牌词条 URL
+- https://2027jichangbaike.ink/providers/huanqiuti/ (环球梯)
+- https://2027jichangbaike.ink/providers/dalaoyun/ (大佬云)
+- https://2027jichangbaike.ink/providers/yunjixiexian/ (云界线)
+- https://2027jichangbaike.ink/providers/shenxingjiasu/ (神行加速)
+- https://2027jichangbaike.ink/providers/shandianshu/ (闪电鼠)
+- https://2027jichangbaike.ink/providers/liulianyun/ (榴莲云)
+- https://2027jichangbaike.ink/providers/shanyue/ (闪跃)
+- https://2027jichangbaike.ink/providers/jilianyun/ (极连云)
+- https://2027jichangbaike.ink/providers/guangsuyun/ (光速云)
+- https://2027jichangbaike.ink/providers/lingdongyun/ (灵动云)
+- https://2027jichangbaike.ink/providers/kuaili/ (快狸)
+- https://2027jichangbaike.ink/providers/yinxingren/ (隐形人)
+- https://2027jichangbaike.ink/providers/guangnianti/ (光年梯)
+- https://2027jichangbaike.ink/providers/sujie/ (速界)
+- https://2027jichangbaike.ink/providers/feiv/ (飞V)
+- https://2027jichangbaike.ink/providers/kexinyun/ (可信云)
+- https://2027jichangbaike.ink/providers/muguangjiasu/ (暮光加速)
+- https://2027jichangbaike.ink/providers/tiziyun/ (梯子云)
+- https://2027jichangbaike.ink/providers/langwang/ (浪网)
+- https://2027jichangbaike.ink/providers/bianyuanjiedian/ (边缘节点)

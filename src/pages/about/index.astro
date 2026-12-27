@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '关于 2027机场百科', path: '/about/' },
+]);
+---
+
+<BaseLayout
+  title="关于 2027机场百科 — 站点定位与内容宗旨 | 2027机场百科"
+  description="了解 2027机场百科（2027jichangbaike.ink）的编撰定位、分卷词典结构以及服务中文读者的核心理念。"
+  canonicalPath="/about/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '关于本站' }]} />
+      <span class="jcb-code">ABOUT · 2027</span>
+      <h1 style="margin-top:8px;">关于 2027机场百科</h1>
+      <p class="jcb-page-lead">
+        专注于整理可核查、可对比、易检索的机场品牌档案与资费参考信息。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-prose">
+      <p><strong>2027机场百科</strong>（<code>2027jichangbaike.ink</code>）是一座以分卷词典思路组织的中文机场推荐与评测参考站点。我们希望帮助读者在琳琅满目的套餐名目、协议术语与计费周期面前，先用统一尺子看清账面事实，再根据自身网络环境与预算作出理性取舍。</p>
+
+      <h2>站点五大内容支柱</h2>
+      <ul>
+        <li><strong>排行名录与品牌词典：</strong>集中维护 20 家核心服务商的独立档案，清晰列示协议、线路描述与全部归档套餐。</li>
+        <li><strong>资费索引与计算工具：</strong>通过 78 档总表与单 GB 成本计算器、预算筛选器、多品牌对照表消除计费口径混淆。</li>
+        <li><strong>客户端与协议知识卷：</strong>解释 IEPL/IPLC/BGP、VLESS/Trojan 及各平台主流客户端的使用边界。</li>
+        <li><strong>正式文章总目录：</strong>按卷目汇集深度分析、实操教程与故障定位文章。</li>
+        <li><strong>全站问答中心：</strong>针对常见资费、配置、风控与具体品牌疑问提供完整中文解答。</li>
+      </ul>
+
+      <p>本站不虚构机构资质、实体实验室或未经验证的用户口碑。如需了解排位机制或商业披露，请参阅 <a href="/methodology/">编撰与排名方法论</a> 与 <a href="/disclosure/">商业合作与推广披露</a>。</p>
+    </div>
+  </section>
+</BaseLayout>

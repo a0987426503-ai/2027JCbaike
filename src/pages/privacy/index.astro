@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '隐私政策', path: '/privacy/' },
+]);
+---
+
+<BaseLayout
+  title="隐私政策 — 静态架构与本地工具数据说明 | 2027机场百科"
+  description="说明 2027机场百科如何保护访客隐私：纯静态网页架构、本地浏览器计算工具及外链隐私边界。"
+  canonicalPath="/privacy/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '隐私政策' }]} />
+      <span class="jcb-code">条款 · 隐私守则</span>
+      <h1 style="margin-top:8px;">隐私政策说明</h1>
+      <p class="jcb-page-lead">本站采取纯静态网页与本地计算架构，不设账号注册、不放弹窗广告追踪器，尽可能减少不必要的数据接触。</p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-prose">
+      <h2>一、零账户与本地运算承诺</h2>
+      <p>浏览 2027机场百科无需填写手机号、电子邮箱或创建密码。你在使用单 GB 成本计算器、预算筛选器、多品牌词条对照表以及站内 Pagefind 全文检索时，所有条件匹配与数学运算均完全停留在访客自己的浏览器内存中，本站服务器不会接收也不留存你的输入内容。</p>
+
+      <h2>二、出站链接与外部隐私域</h2>
+      <p>一旦点击词条页的服务商推广链接、光速云独立主域或页脚标注的 Telegram 联系账号离开本站，后续浏览、注册与付款均受目标平台自己的隐私条款管辖。在向第三方提供任何敏感个人信息之前，建议先查阅对方页面底部公开的数据处理声明。</p>
+
+      <h2>三、基础安全日志与零转售原则</h2>
+      <p>托管与内容分发网络为了抵御恶意攻击、诊断节点故障，可能按行业标准短暂保留基础请求记录（例如访问时间与状态码）。除此之外，本站不采集浏览器指纹画像，不接入跨站行为分析脚本，更不会向任何第三方出售或交换访客数据。</p>
+    </div>
+  </section>
+</BaseLayout>

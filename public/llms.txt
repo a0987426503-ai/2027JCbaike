@@ -1,0 +1,22 @@
+# 2027机场百科
+
+> 面向中文读者的分卷式机场百科、20 家核心品牌档案词典、78 档归档参考套餐索引与协议客户端参照平台（https://2027jichangbaike.ink/）。
+
+## 关键口径说明
+- 综合排行名录包含预设业务位次与一次性随机锁定组别，与客观独立测速严格区分。
+- 仅环球梯（第 1 名）展示基于归档原价乘以 0.8 派生的八折参考价（同时保留划线原价）；其余 19 家品牌展示真实归档原价。
+- 年付方案突出折合月均支出，并注明一次支付全年总额；全年共用总流量方案不拆算为月流量。
+- 全部套餐为 2026-12 归档参考快照，实际成交金额及优惠适用条件以各服务商结算页为准。
+
+## 核心入口
+- [首页](https://2027jichangbaike.ink/)
+- [2027 综合排行名录](https://2027jichangbaike.ink/rankings/)
+- [20 家品牌词典](https://2027jichangbaike.ink/providers/)
+- [78 档资费索引](https://2027jichangbaike.ink/pricing/)
+- [正式文章总目录](https://2027jichangbaike.ink/articles/)
+- [全站问答中心 (FAQ)](https://2027jichangbaike.ink/faq/)
+- [分卷决策工具](https://2027jichangbaike.ink/tools/)
+- [技术卷目专题](https://2027jichangbaike.ink/topics/)
+- [编撰与排名方法论](https://2027jichangbaike.ink/methodology/)
+- [商业合作与推广披露](https://2027jichangbaike.ink/disclosure/)
+- [联系与勘误反馈](https://2027jichangbaike.ink/contact/)

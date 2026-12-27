@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="2027机场百科 — 机场推荐、品牌词典与资费参照库">
+  <defs>
+    <linearGradient id="jcbBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F7F7"/>
+      <stop offset="100%" stop-color="#E4EEED"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#jcbBg)"/>
+  <rect x="0" y="0" width="20" height="630" fill="#0B6B73"/>
+  <rect x="20" y="0" width="6" height="630" fill="#9C6B1E"/>
+  <g transform="translate(88 122)">
+    <rect width="72" height="72" rx="14" fill="#0B6B73"/>
+    <path d="M18 20c0-2.5 2-4.5 4.5-4.5H34c2 0 3.5 1.2 3.5 3V55c-2-1.6-4.5-2.5-7.2-2.5H22.5c-2.5 0-4.5 2-4.5 4.5V20Z" fill="#F5F7F7"/>
+    <path d="M54 20c0-2.5-2-4.5-4.5-4.5H38c-2 0-3.5 1.2-3.5 3V55c2-1.6 4.5-2.5 7.2-2.5H49.5c2.5 0 4.5 2 4.5 4.5V20Z" fill="#DFF0F1"/>
+    <rect x="34.5" y="15.5" width="3" height="39.5" fill="#085057"/>
+    <path d="M44 15.5h7v16l-3.5-2.8-3.5 2.8v-16Z" fill="#9C6B1E"/>
+  </g>
+  <text x="182" y="154" font-family="Noto Sans SC, Microsoft YaHei, sans-serif" font-size="22" font-weight="600" fill="#0B6B73" letter-spacing="3">2027JICHANGBAIKE.INK</text>
+  <text x="182" y="186" font-family="Noto Sans SC, Microsoft YaHei, sans-serif" font-size="18" fill="#546D70">青瓷词典 · 分卷式机场百科与资费参照库</text>
+  <text x="88" y="318" font-family="Noto Serif SC, Songti SC, Georgia, serif" font-size="72" font-weight="700" fill="#12262A">2027机场百科</text>
+  <text x="88" y="388" font-family="Noto Sans SC, Microsoft YaHei, sans-serif" font-size="30" fill="#354E52">核心品牌档案 · 套餐月均成本索引 · 协议与客户端词条 · 全站问答库</text>
+  <line x1="88" y1="436" x2="1112" y2="436" stroke="#9BB2B2" stroke-width="1.5"/>
+  <g font-family="Cascadia Mono, Consolas, monospace" font-size="20" fill="#12262A">
+    <text x="88" y="492">VOL.01 品牌与排行名录</text>
+    <text x="390" y="492">VOL.02 资费与单价参照</text>
+    <text x="692" y="492">VOL.03 协议与客户端志</text>
+    <text x="968" y="492">VOL.04 百科问答</text>
+  </g>
+  <text x="88" y="556" font-family="Noto Sans SC, Microsoft YaHei, sans-serif" font-size="18" fill="#546D70">客观归档口径 · 透明商业披露 · 实际成交金额与规则以各服务商结算页为准</text>
+</svg>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '技术卷目', path: '/topics/' },
+  { name: '客户端与系统适配', path: '/topics/clients/' },
+]);
+---
+
+<BaseLayout
+  title="客户端与系统适配卷 — Windows、macOS、Android 与 iOS 指南 | 2027机场百科"
+  description="梳理各操作系统主流代理客户端的特点、系统代理与 TUN 模式差异、订阅格式校验及基础排错路径。"
+  canonicalPath="/topics/clients/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '技术卷目', href: '/topics/' }, { label: '客户端与系统适配' }]} />
+      <span class="jcb-code">VOL.03-1 · CLIENTS</span>
+      <h1 style="margin-top:8px;">客户端与系统适配</h1>
+      <p class="jcb-page-lead">
+        选择客户端的原则是“来源官方、内核更新及时、分流规则可控”，并按设备系统与订阅协议栈做合理匹配。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-prose">
+      <div class="jcb-answer-first">
+        <strong>快速结论：</strong>桌面端常驻优先考虑 Clash Verge Rev 或 v2rayN；跨平台统一界面可选 FlClash 或 Hiddify；苹果移动端多在 Shadowrocket、Stash 与 sing-box 之间取舍。查看对照明细可访问 <a href="/tools/client-matrix/">客户端兼容性速查表</a>。
+      </div>
+
+      <h2>桌面端（Windows / macOS / Linux）</h2>
+      <p>Windows 用户对可视化规则分流有较高需求时，Clash Verge Rev 与 FlClash 均基于 Mihomo 核心，更新节奏活跃；偏好单节点精细排查与多内核切换的用户常使用 v2rayN。macOS 环境下还应留意系统版本与芯片架构差异，优先从项目官方发布页下载签名或校对校验和后的安装包。</p>
+
+      <h2>移动端（Android / iOS）</h2>
+      <p>Android 生态安装自由度高，可结合个人习惯选择 FlClash、v2rayNG 或 Hiddify，并合理设置分应用代理以减少耗电与背景流量浪费。iOS 系统需通过合规外区商店下载客户端，如 Shadowrocket 或 Stash，配置完毕后建议仅保留一套主用 VPN 描述文件，避免多个代理软件同时抢占通道。</p>
+
+      <h2>系统代理与 TUN 模式的选择边界</h2>
+      <p>系统代理只影响遵循环境变量的浏览器和部分桌面程序，对系统侵入最小；TUN 模式会创建虚拟网卡接管网络层流量，覆盖范围更广，但需额外系统权限，且偶尔与局域网打印机、校园认证页或企业 VPN 发生路由冲突。常规办公场景先用系统代理即可，确有终端工具或游戏等全局需求时再启用 TUN。</p>
+
+      <h2>订阅导入常见故障排查顺序</h2>
+      <p>① 校对本地系统日期与时区是否准确；② 确认客户端核心版本是否支持 VLESS 等较新协议字段；③ 尝试切换蜂窝网络重新拉取订阅，判断是否为本地 DNS 干扰；④ 切勿向陌生人公开携带个人令牌的订阅地址。</p>
+    </div>
+  </section>
+</BaseLayout>

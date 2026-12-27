@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404) | 2027机场百科"
+  description="抱歉，您访问的词条页面不存在或已迁移。请返回首页或使用站内检索继续浏览。"
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="jcb-section" style="padding:72px 0;">
+    <div class="jcb-container" style="text-align:center;max-width:620px;">
+      <span class="jcb-code">HTTP 404</span>
+      <h1 style="margin-top:12px;">未找到该词条页面</h1>
+      <p class="jcb-muted">
+        该地址可能拼写有误、尚未建立或已被整理调整。您可以返回百科首页，或前往品牌词典、资费索引与站内检索查找所需内容。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px;">
+        <a href="/" class="jcb-btn jcb-btn-primary">返回首页</a>
+        <a href="/providers/" class="jcb-btn jcb-btn-outline">浏览品牌词典</a>
+        <a href="/search/" class="jcb-btn jcb-btn-subtle">站内检索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

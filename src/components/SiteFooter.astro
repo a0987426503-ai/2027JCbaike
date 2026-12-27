@@ -1,0 +1,102 @@
+---
+import { FOOTER_SECTIONS, TELEGRAM_CONTACT } from '../data/navigation';
+import { RANKINGS_LOCK } from '../lib/ssot';
+
+const group46Text = RANKINGS_LOCK.group4to6.map((x) => `#${x.rank} ${x.name}`).join(' / ');
+---
+
+<footer class="jcb-footer" data-jcb-footer>
+  <div class="jcb-container">
+    <div class="jcb-footer-grid">
+      <section class="jcb-footer-col" aria-label={FOOTER_SECTIONS.brandIdentity.title}>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <img src="/logo-mark.svg" alt="2027机场百科" width="28" height="28" />
+          <strong style="font-family:var(--jcb-font-display);font-size:1.08rem;color:#FFFFFF;">2027机场百科</strong>
+        </div>
+        <p>{FOOTER_SECTIONS.brandIdentity.summary}</p>
+        <p class="jcb-mono" style="font-size:0.8rem;color:#8AB3B7;">{FOOTER_SECTIONS.brandIdentity.domain}</p>
+      </section>
+
+      <section class="jcb-footer-col" aria-label={FOOTER_SECTIONS.rankingsCol.title}>
+        <h3>{FOOTER_SECTIONS.rankingsCol.title}</h3>
+        <ul class="jcb-footer-links">
+          {FOOTER_SECTIONS.rankingsCol.links.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="jcb-footer-col" aria-label={FOOTER_SECTIONS.pricingCol.title}>
+        <h3>{FOOTER_SECTIONS.pricingCol.title}</h3>
+        <ul class="jcb-footer-links">
+          {FOOTER_SECTIONS.pricingCol.links.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="jcb-footer-col" aria-label={FOOTER_SECTIONS.topicsCol.title}>
+        <h3>{FOOTER_SECTIONS.topicsCol.title}</h3>
+        <ul class="jcb-footer-links">
+          {FOOTER_SECTIONS.topicsCol.links.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <div class="jcb-footer-grid-row2">
+      <section class="jcb-footer-col" aria-label={FOOTER_SECTIONS.readingCol.title}>
+        <h3>{FOOTER_SECTIONS.readingCol.title}</h3>
+        <ul class="jcb-footer-links">
+          {FOOTER_SECTIONS.readingCol.links.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="jcb-footer-col" aria-label={FOOTER_SECTIONS.governanceCol.title}>
+        <h3>{FOOTER_SECTIONS.governanceCol.title}</h3>
+        <ul class="jcb-footer-links">
+          {FOOTER_SECTIONS.governanceCol.links.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="jcb-footer-col" aria-label={FOOTER_SECTIONS.contactCol.title}>
+        <h3>{FOOTER_SECTIONS.contactCol.title}</h3>
+        <ul class="jcb-footer-links">
+          {FOOTER_SECTIONS.contactCol.links.map((link) => (
+            <li><a href={link.href}>{link.label}</a></li>
+          ))}
+        </ul>
+        <p style="margin-top:10px;margin-bottom:2px;font-size:0.8rem;">{TELEGRAM_CONTACT.label}</p>
+        <a
+          href={TELEGRAM_CONTACT.url}
+          class="jcb-footer-tg"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Telegram 联系方式 @swbl1100"
+        >
+          {TELEGRAM_CONTACT.handle}
+        </a>
+      </section>
+
+      <section class="jcb-footer-col" aria-label="版权与口径说明">
+        <h3>版权与口径说明</h3>
+        <p>
+          本站专注机场推荐、词条档案、资费比价、协议知识与客户端教程。固定业务排位（第 4–6 名当前锁定：{group46Text}）与独立测试数据严格区分。
+        </p>
+        <p>
+          归档套餐仅供参考口径，部分外链含商业推广合作关系；实际成交价格与优惠条件以各服务商结算页为准。
+        </p>
+      </section>
+    </div>
+
+    <div class="jcb-footer-bottom">
+      <span>© 2027 2027机场百科（2027jichangbaike.ink）</span>
+      <span>统一归档数据快照：2026-12</span>
+    </div>
+  </div>
+</footer>

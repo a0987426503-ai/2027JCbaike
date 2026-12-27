@@ -1,0 +1,4 @@
+# 2027机场百科 — Cloudflare Pages Redirects
+# 统一规范域与尾斜杠由 Cloudflare Pages 与 Astro trailingSlash: 'always' 处理
+# 不在此放置任何推广链接跳转网关（推广链接全部直出保留完整 Hash 与参数）
+/index.html / 301

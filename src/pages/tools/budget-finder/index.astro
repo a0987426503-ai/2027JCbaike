@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import { BRANDS, PLANS } from '../../../lib/ssot';
+import { computePlanPriceView, formatUnitPrice } from '../../../lib/pricing';
+import { buildBreadcrumbSchema } from '../../../lib/seo';
+
+const brandMap = new Map(BRANDS.map((b) => [b.slug, b]));
+
+const records = PLANS.map((p) => {
+  const b = brandMap.get(p.brandSlug)!;
+  const v = computePlanPriceView(p);
+  const monthlyFee = v.monthlyEquivalentDisplayCny ?? (p.cycleType === 'monthly' ? v.displayPriceCny : v.displayPriceCny);
+  return {
+    brandSlug: b.slug,
+    brandName: b.name,
+    rank: b.rank,
+    planName: p.name,
+    cycleType: p.cycleType,
+    monthlyFee,
+    displayPrice: v.displayPriceCny,
+    primaryDisplay: v.primaryDisplay,
+    secondaryDisplay: v.secondaryDisplay || '',
+    trafficGb: p.trafficGb,
+    trafficDisplay: v.trafficDisplay,
+    unitText: formatUnitPrice(v.unitPricePerGbCny),
+    unitVal: v.unitPricePerGbCny ?? 999,
+  };
+});
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '分卷工具', path: '/tools/' },
+  { name: '预算与周期筛选器', path: '/tools/budget-finder/' },
+]);
+---
+
+<BaseLayout
+  title="预算与周期筛选器 — 匹配 78 档归档参考套餐 | 2027机场百科"
+  description="输入预期月均预算、最低流量门槛与计费周期偏好，从 20 家核心品牌 78 档归档参考方案中快速筛选匹配候选。"
+  canonicalPath="/tools/budget-finder/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '分卷工具', href: '/tools/' },
+          { label: '预算与周期筛选器' },
+        ]}
+      />
+      <span class="jcb-code">T-03 · BUDGET FINDER</span>
+      <h1 style="margin-top:8px;">预算与周期筛选器</h1>
+      <p class="jcb-page-lead">
+        适合在动手比价前先收窄范围：按可接受的支出上限与周期类型筛选候选，再点击进入品牌词条查看细节。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-filter-bar">
+        <div class="jcb-field">
+          <label for="bf-budget">最高预算（元；年付按月均计，不限时按总价计）</label>
+          <input id="bf-budget" type="number" min="1" step="1" value="40" />
+        </div>
+        <div class="jcb-field">
+          <label for="bf-gb">最低标称流量（GB）</label>
+          <input id="bf-gb" type="number" min="0" step="10" value="60" />
+        </div>
+        <div class="jcb-field">
+          <label for="bf-cycle">计费周期偏好</label>
+          <select id="bf-cycle">
+            <option value="">不限周期</option>
+            <option value="monthly">仅月付</option>
+            <option value="annual">仅年付（按月重置）</option>
+            <option value="custom">仅年付（全年共用总量）</option>
+            <option value="onetime">仅一次性不限时买断</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="jcb-small jcb-muted jcb-mb-2">
+        筛选命中：<strong class="jcb-mono" id="bf-count">0</strong> 档候选参考方案
+      </p>
+
+      <div class="jcb-table-wrap">
+        <table class="jcb-table">
+          <thead>
+            <tr>
+              <th>品牌 / 位次</th>
+              <th>方案名称</th>
+              <th>展示价格（月均优先）</th>
+              <th>流量口径</th>
+              <th>折算单价</th>
+            </tr>
+          </thead>
+          <tbody id="bf-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ records }}>
+    (function () {
+      var budgetEl = document.getElementById('bf-budget');
+      var gbEl = document.getElementById('bf-gb');
+      var cycleEl = document.getElementById('bf-cycle');
+      var countEl = document.getElementById('bf-count');
+      var tbody = document.getElementById('bf-tbody');
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function apply() {
+        var maxB = parseFloat(budgetEl.value) || 9999;
+        var minG = parseFloat(gbEl.value) || 0;
+        var cyc = cycleEl.value;
+
+        var matched = records.filter(function (r) {
+          if (cyc && r.cycleType !== cyc) return false;
+          if (r.monthlyFee > maxB) return false;
+          if (r.trafficGb < minG) return false;
+          return true;
+        }).sort(function (a, z) {
+          return a.unitVal - z.unitVal || a.rank - z.rank;
+        });
+
+        countEl.textContent = String(matched.length);
+        if (matched.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#546D70;padding:24px;">当前条件下暂无匹配档位，可适当提高预算上限或降低流量门槛。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = matched.map(function (r) {
+          return '<tr>' +
+            '<td><span class="jcb-rank-num ' + (r.rank === 1 ? 'is-top' : '') + '" style="margin-right:6px;">#' + r.rank + '</span>' +
+            '<a href="/providers/' + esc(r.brandSlug) + '/" style="font-weight:600;color:#12262A;">' + esc(r.brandName) + '</a></td>' +
+            '<td style="font-weight:600;">' + esc(r.planName) + '</td>' +
+            '<td><span class="jcb-price-primary">' + esc(r.primaryDisplay) + '</span>' +
+            (r.secondaryDisplay ? '<span class="jcb-price-secondary">' + esc(r.secondaryDisplay) + '</span>' : '') + '</td>' +
+            '<td>' + esc(r.trafficDisplay) + '</td>' +
+            '<td class="jcb-mono" style="font-weight:600;">' + esc(r.unitText) + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      [budgetEl, gbEl, cycleEl].forEach(function (el) {
+        el.addEventListener('input', apply);
+        el.addEventListener('change', apply);
+      });
+      apply();
+    })();
+  </script>
+</BaseLayout>

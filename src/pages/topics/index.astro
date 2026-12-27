@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { TOPIC_VOLUMES } from '../../data/navigation';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '技术卷目', path: '/topics/' },
+]);
+---
+
+<BaseLayout
+  title="百科技术卷目总览 — 客户端、协议、计费与风控守则 | 2027机场百科"
+  description="系统梳理代理客户端平台适配、IEPL/IPLC/BGP 与 VLESS/Trojan 协议词条、套餐计费模型及长期订阅风险防范要点。"
+  canonicalPath="/topics/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '技术卷目' }]} />
+      <span class="jcb-code">VOL.03 · TOPICS</span>
+      <h1 style="margin-top:8px;">百科技术卷目总览</h1>
+      <p class="jcb-page-lead">
+        所有技术科普内容均以服务选型判断与减少使用误区为出发点，可与品牌词典、资费索引和问答中心交叉查阅。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-grid-2">
+      {TOPIC_VOLUMES.map((vol) => (
+        <article class="jcb-card jcb-card-spine">
+          <span class="jcb-code">{vol.code}</span>
+          <h2 style="font-size:1.25rem;margin-top:10px;margin-bottom:8px;">
+            <a href={vol.href} style="color:var(--jcb-ink);">{vol.title}</a>
+          </h2>
+          <p class="jcb-small jcb-muted jcb-mb-3">{vol.desc}</p>
+          <a href={vol.href} class="jcb-btn jcb-btn-outline jcb-btn-sm">展开本卷 →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

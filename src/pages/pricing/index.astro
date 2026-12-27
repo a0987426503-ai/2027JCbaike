@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PriceCell from '../../components/PriceCell.astro';
+import { BRANDS, PLANS } from '../../lib/ssot';
+import { computePlanPriceView, formatUnitPrice } from '../../lib/pricing';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const brandMap = new Map(BRANDS.map((b) => [b.slug, b]));
+
+const enrichedPlans = PLANS.map((p) => {
+  const brand = brandMap.get(p.brandSlug)!;
+  const view = computePlanPriceView(p);
+  const effectiveMonthly =
+    view.monthlyEquivalentDisplayCny ?? (p.cycleType === 'monthly' ? view.displayPriceCny : null);
+  return {
+    plan: p,
+    brand,
+    view,
+    effectiveMonthly,
+  };
+});
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '资费索引', path: '/pricing/' },
+]);
+---
+
+<BaseLayout
+  title="78 档资费索引总表 — 套餐月均价与单 GB 成本对照 | 2027机场百科"
+  description="汇总 20 家核心品牌全部 78 档归档参考套餐，支持按品牌、计费周期与月均预算筛选。年付统一突出折合月均价，全年共用总量不折算月流量。"
+  canonicalPath="/pricing/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '资费索引' }]} />
+      <span class="jcb-code">卷二 · 资费账簿</span>
+      <h1 style="margin-top:8px;">78 档资费索引总表</h1>
+      <p class="jcb-page-lead">
+        把二十家服务商的月度重置包、年度按月重置包、全年共用总量池以及一次性买断包并列排入同一本可筛选账簿。所有年度方案均把折合月均花费放在主读数位置，并紧跟标出全年一次应付金额。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container">
+      <div class="jcb-answer-first">
+        <strong>翻账三步法：</strong>① 先按“周期类型”过滤——新手试错优先看“月付”，长期轻用再看“年付重置”；② 遇到“年付总量”时务必看清是全年共用总池，切勿将其误作每月配额；③ 对照最右侧“折算单价”前，先确认你的月均真实需求以免为闲置流量买单。
+      </div>
+      <div class="jcb-filter-bar" data-jcb-pricing-filters>
+        <div class="jcb-field">
+          <label for="pf-brand">筛选品牌</label>
+          <select id="pf-brand">
+            <option value="">全部 20 家品牌</option>
+            {BRANDS.map((b) => (
+              <option value={b.slug}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+        <div class="jcb-field">
+          <label for="pf-cycle">计费周期</label>
+          <select id="pf-cycle">
+            <option value="">全部周期</option>
+            <option value="monthly">月付重置</option>
+            <option value="annual">年付（按月重置）</option>
+            <option value="custom">年付（全年共用总量）</option>
+            <option value="onetime">一次性不限时买断</option>
+          </select>
+        </div>
+        <div class="jcb-field">
+          <label for="pf-keyword">关键词检索</label>
+          <input id="pf-keyword" type="search" placeholder="如：不限时 / 60GB / 轻享" />
+        </div>
+        <div class="jcb-field" style="flex:0 0 180px;">
+          <label for="pf-sort">排序方式</label>
+          <select id="pf-sort">
+            <option value="rank">按名录位次</option>
+            <option value="price-asc">按展示价由低到高</option>
+            <option value="unit-asc">按单 GB 成本由低到高</option>
+            <option value="traffic-desc">按标称流量由高到低</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="jcb-small jcb-muted jcb-mb-2">
+        当前匹配：<strong class="jcb-mono" id="pf-count">{enrichedPlans.length}</strong> / {enrichedPlans.length} 档参考方案
+      </p>
+
+      <div class="jcb-table-wrap">
+        <table class="jcb-table" id="pf-table">
+          <thead>
+            <tr>
+              <th>品牌 / 位次</th>
+              <th>套餐名称</th>
+              <th>周期类型</th>
+              <th>价格（月均优先）</th>
+              <th>流量与重置口径</th>
+              <th>折算单价</th>
+            </tr>
+          </thead>
+          <tbody id="pf-tbody">
+            {enrichedPlans.map(({ plan, brand, view }) => {
+              const cycleLabel =
+                plan.cycleType === 'monthly'
+                  ? '月付'
+                  : plan.cycleType === 'annual'
+                    ? '年付重置'
+                    : plan.cycleType === 'custom'
+                      ? '年付总量'
+                      : '不限时';
+              return (
+                <tr
+                  data-brand={brand.slug}
+                  data-cycle={plan.cycleType}
+                  data-rank={brand.rank}
+                  data-price={view.displayPriceCny}
+                  data-unit={view.unitPricePerGbCny ?? 999}
+                  data-traffic={plan.trafficGb}
+                  data-text={`${brand.name} ${plan.name} ${view.trafficDisplay} ${cycleLabel}`.toLowerCase()}
+                >
+                  <td style="white-space:nowrap;">
+                    <span class={`jcb-rank-num ${brand.rank === 1 ? 'is-top' : ''}`} style="margin-right:6px;">
+                      #{brand.rank}
+                    </span>
+                    <a href={`/providers/${brand.slug}/`} style="font-weight:600;color:var(--jcb-ink);">{brand.name}</a>
+                  </td>
+                  <td style="font-weight:600;">{plan.name}</td>
+                  <td><span class="jcb-tag jcb-tag-muted">{cycleLabel}</span></td>
+                  <td><PriceCell view={view} /></td>
+                  <td>
+                    <div>{view.trafficDisplay}</div>
+                    <div class="jcb-small jcb-muted">{plan.resetRule}</div>
+                  </td>
+                  <td>
+                    <span class="jcb-mono" style="font-weight:600;">{formatUnitPrice(view.unitPricePerGbCny)}</span>
+                    <div class="jcb-small jcb-muted">{view.unitPriceNote}</div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="jcb-footnote">
+        口径提示：所有归档价格快照日期为 2026-12。仅环球梯按规则派生八折参考价并附划线原价，其余 19 家直接展示归档原价；最终成交金额请以服务商结算页为准。
+      </p>
+
+      <div class="jcb-card jcb-mt-4 jcb-prose">
+        <h2 style="font-size:1.22rem;">资费账簿横比守则与典型避坑点</h2>
+        <p class="jcb-small"><strong>不要把“标称单价低”直接画等号给“最省钱”：</strong>大流量月付往往拥有更低的单吉字节折算值，但若你每个月真实消耗还不到标称配额的三成，算下来每实际花掉一吉字节的真实支出反而比轻量档更贵。</p>
+        <p class="jcb-small"><strong>切勿混读两种年度账期：</strong>“年付重置”代表按月发新额度、过期作废，适合消耗节奏平稳的读者；“年付总量”则是整年共用一个水池，旺季多用淡季省着，两者的月均费用可以放在同一列比价，但绝不能把年度总量除以十二冒充月配额。</p>
+        <p class="jcb-small jcb-mb-0"><strong>先定应急策略再买买断包：</strong>一次性不限时买断包非常适合出差临时启用或当主力线路之外的备份口袋，通常不需要跟日常主力月付包死磕单价高低。</p>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var brandSel = document.getElementById('pf-brand');
+      var cycleSel = document.getElementById('pf-cycle');
+      var kwInput = document.getElementById('pf-keyword');
+      var sortSel = document.getElementById('pf-sort');
+      var tbody = document.getElementById('pf-tbody');
+      var countEl = document.getElementById('pf-count');
+      if (!tbody) return;
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+
+      function apply() {
+        var b = brandSel.value;
+        var c = cycleSel.value;
+        var kw = (kwInput.value || '').trim().toLowerCase();
+        var s = sortSel.value;
+
+        var visible = 0;
+        var ordered = rows.slice().sort(function (a, z) {
+          if (s === 'price-asc') return Number(a.dataset.price) - Number(z.dataset.price);
+          if (s === 'unit-asc') return Number(a.dataset.unit) - Number(z.dataset.unit);
+          if (s === 'traffic-desc') return Number(z.dataset.traffic) - Number(a.dataset.traffic);
+          return Number(a.dataset.rank) - Number(z.dataset.rank) || Number(a.dataset.price) - Number(z.dataset.price);
+        });
+
+        ordered.forEach(function (tr) {
+          var ok = true;
+          if (b && tr.dataset.brand !== b) ok = false;
+          if (c && tr.dataset.cycle !== c) ok = false;
+          if (kw && (tr.dataset.text || '').indexOf(kw) === -1) ok = false;
+          tr.style.display = ok ? '' : 'none';
+          if (ok) visible++;
+          tbody.appendChild(tr);
+        });
+        if (countEl) countEl.textContent = String(visible);
+      }
+
+      brandSel.addEventListener('change', apply);
+      cycleSel.addEventListener('change', apply);
+      kwInput.addEventListener('input', apply);
+      sortSel.addEventListener('change', apply);
+    })();
+  </script>
+</BaseLayout>

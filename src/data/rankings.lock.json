@@ -1,0 +1,204 @@
+{
+  "project": "2027机场百科",
+  "domain": "2027jichangbaike.ink",
+  "generatedAt": "2026-12-27",
+  "seed": "2027jichangbaike.ink|PorcelainDictionary|2026-12-27-TASK01",
+  "seedSha256Prefix16": "81f2b7a8b7c789bc",
+  "lockedOrder": [
+    {
+      "rank": 1,
+      "slug": "huanqiuti",
+      "name": "环球梯",
+      "rule": "fixed_rank_1"
+    },
+    {
+      "rank": 2,
+      "slug": "dalaoyun",
+      "name": "大佬云",
+      "rule": "fixed_rank_2"
+    },
+    {
+      "rank": 3,
+      "slug": "yunjixiexian",
+      "name": "云界线",
+      "rule": "fixed_rank_3"
+    },
+    {
+      "rank": 4,
+      "slug": "shenxingjiasu",
+      "name": "神行加速",
+      "rule": "persisted_random_4_to_6"
+    },
+    {
+      "rank": 5,
+      "slug": "shandianshu",
+      "name": "闪电鼠",
+      "rule": "persisted_random_4_to_6"
+    },
+    {
+      "rank": 6,
+      "slug": "liulianyun",
+      "name": "榴莲云",
+      "rule": "persisted_random_4_to_6"
+    },
+    {
+      "rank": 7,
+      "slug": "shanyue",
+      "name": "闪跃",
+      "rule": "fixed_rank_7"
+    },
+    {
+      "rank": 8,
+      "slug": "jilianyun",
+      "name": "极连云",
+      "rule": "fixed_rank_8"
+    },
+    {
+      "rank": 9,
+      "slug": "guangsuyun",
+      "name": "光速云",
+      "rule": "fixed_rank_9"
+    },
+    {
+      "rank": 10,
+      "slug": "lingdongyun",
+      "name": "灵动云",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 11,
+      "slug": "kuaili",
+      "name": "快狸",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 12,
+      "slug": "yinxingren",
+      "name": "隐形人",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 13,
+      "slug": "guangnianti",
+      "name": "光年梯",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 14,
+      "slug": "sujie",
+      "name": "速界",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 15,
+      "slug": "feiv",
+      "name": "飞V",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 16,
+      "slug": "kexinyun",
+      "name": "可信云",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 17,
+      "slug": "muguangjiasu",
+      "name": "暮光加速",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 18,
+      "slug": "tiziyun",
+      "name": "梯子云",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 19,
+      "slug": "langwang",
+      "name": "浪网",
+      "rule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 20,
+      "slug": "bianyuanjiedian",
+      "name": "边缘节点",
+      "rule": "persisted_random_10_to_20"
+    }
+  ],
+  "group4to6": [
+    {
+      "rank": 4,
+      "slug": "shenxingjiasu",
+      "name": "神行加速"
+    },
+    {
+      "rank": 5,
+      "slug": "shandianshu",
+      "name": "闪电鼠"
+    },
+    {
+      "rank": 6,
+      "slug": "liulianyun",
+      "name": "榴莲云"
+    }
+  ],
+  "group10to20": [
+    {
+      "rank": 10,
+      "slug": "lingdongyun",
+      "name": "灵动云"
+    },
+    {
+      "rank": 11,
+      "slug": "kuaili",
+      "name": "快狸"
+    },
+    {
+      "rank": 12,
+      "slug": "yinxingren",
+      "name": "隐形人"
+    },
+    {
+      "rank": 13,
+      "slug": "guangnianti",
+      "name": "光年梯"
+    },
+    {
+      "rank": 14,
+      "slug": "sujie",
+      "name": "速界"
+    },
+    {
+      "rank": 15,
+      "slug": "feiv",
+      "name": "飞V"
+    },
+    {
+      "rank": 16,
+      "slug": "kexinyun",
+      "name": "可信云"
+    },
+    {
+      "rank": 17,
+      "slug": "muguangjiasu",
+      "name": "暮光加速"
+    },
+    {
+      "rank": 18,
+      "slug": "tiziyun",
+      "name": "梯子云"
+    },
+    {
+      "rank": 19,
+      "slug": "langwang",
+      "name": "浪网"
+    },
+    {
+      "rank": 20,
+      "slug": "bianyuanjiedian",
+      "name": "边缘节点"
+    }
+  ],
+  "note": "业务锁定排名与随机组仅在 TASK 01 初始化时生成一次并持久化；前台任何页面不得重新随机，亦不得将其描述为客观独立测速排名。"
+}

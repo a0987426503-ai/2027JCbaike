@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { TELEGRAM_CONTACT } from '../../data/navigation';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+
+const jsonLd = buildBreadcrumbSchema([
+  { name: '首页', path: '/' },
+  { name: '联系与勘误反馈', path: '/contact/' },
+]);
+---
+
+<BaseLayout
+  title="联系与勘误反馈 — Telegram @swbl1100 | 2027机场百科"
+  description="通过官方指定 Telegram 联系方式 @swbl1100 向 2027机场百科反馈套餐变更、价格勘误或内容建议。"
+  canonicalPath="/contact/"
+  jsonLd={jsonLd}
+>
+  <div class="jcb-page-head">
+    <div class="jcb-container">
+      <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '联系与勘误反馈' }]} />
+      <span class="jcb-code">联络与勘误</span>
+      <h1 style="margin-top:8px;">联系与勘误反馈</h1>
+      <p class="jcb-page-lead">
+        发现词条价格更新、券码规则调整、排版错别字或有站务合作意向时，欢迎通过下方指定渠道留言。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcb-section">
+    <div class="jcb-container jcb-grid-2">
+      <div class="jcb-card jcb-card-spine">
+        <span class="jcb-code">指定沟通入口</span>
+        <h2 style="font-size:1.25rem;margin-top:10px;">Telegram 站长联络</h2>
+        <p class="jcb-small jcb-muted">
+          2027机场百科当前公开的唯一即时联络账号如下，其余非本站页面公示的号码均勿轻信：
+        </p>
+        <p class="jcb-mono" style="font-size:1.15rem;font-weight:700;margin:12px 0;">
+          {TELEGRAM_CONTACT.handle}
+        </p>
+        <a
+          href={TELEGRAM_CONTACT.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="jcb-btn jcb-btn-primary"
+        >
+          打开 Telegram 联系 ↗
+        </a>
+        <p class="jcb-footnote">
+          边界说明：该账号仅处理本站编撰勘误与一般站务沟通，并非任何被收录服务商的售后客服通道，亦无法代办第三方订单退款或账号找回。
+        </p>
+      </div>
+
+      <div class="jcb-card">
+        <span class="jcb-code">勘误模板建议</span>
+        <h2 style="font-size:1.25rem;margin-top:10px;">如何让复核更高效</h2>
+        <ul style="margin:0;padding-left:18px;" class="jcb-small jcb-muted">
+          <li style="margin-bottom:8px;">附上存在差异的词条网址或具体品牌名字；</li>
+          <li style="margin-bottom:8px;">标明涉事套餐名、新旧周期规则或新券码截图说明；</li>
+          <li style="margin-bottom:8px;">尽量注明你核对时的日期与页面来源，避免误将限时闪购当作常态价；</li>
+          <li>复核属实后我们会在下一轮维护中修订词条，并同步更新该页修订日期。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
