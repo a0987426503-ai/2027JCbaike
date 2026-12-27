@@ -3,8 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import PriceCell from '../../components/PriceCell.astro';
 import CouponButton from '../../components/CouponButton.astro';
+import rankingNotesRaw from '../../data/rankings-notes.json';
 import { BRANDS, RANKINGS_LOCK, getLowestDisplayEntryForBrand, getPlansForBrand } from '../../lib/ssot';
 import { buildBreadcrumbSchema, buildItemListSchema } from '../../lib/seo';
+
+const notes = rankingNotesRaw as Record<string, string>;
 
 const jsonLd = [
   buildBreadcrumbSchema([
@@ -22,11 +25,34 @@ const jsonLd = [
 ];
 
 const group46Label = RANKINGS_LOCK.group4to6.map((x) => `${x.name} (#${x.rank})`).join('、');
+
+const laneGuides = [
+  {
+    title: '追求单家内部覆盖全场景',
+    picks: '环球梯 · 大佬云 · 闪跃 · 灵动云 · 暮光加速',
+    reason: '这几家同时横跨包月常规档与买断兜底或年度大池，省去跨平台维护多条订阅的精力。',
+  },
+  {
+    title: '老设备与跨内核兼容优先',
+    picks: '极连云 · 灵动云 · 浪网',
+    reason: '在归档规格中同时列明支持两种常见传输协议，适合手上新旧手机、路由器混用的读者。',
+  },
+  {
+    title: '厌倦冗长套餐，偏爱干脆决策',
+    picks: '云界线 · 可信云 · 速界 · 边缘节点 · 快狸',
+    reason: '档位均控制在两档以内，无需在十几张价格表里反复对比，直接按自身用量落座即可。',
+  },
+  {
+    title: '回避年付资金锁定的纯弹性党',
+    picks: '极连云 · 飞V',
+    reason: '当前归档记录里没有绑定全年预付周期，所有主干方案均可按月自由进退或按需搭配买断袋。',
+  },
+];
 ---
 
 <BaseLayout
   title="2027 综合排行名录 — 20 家核心机场品牌排位与套餐速览 | 2027机场百科"
-  description="完整收录 20 家核心机场品牌的持久化综合排位、线路与协议标签、归档起始参考方案及优惠码信息，并公开说明业务排位与客观测试的区别。"
+  description="完整收录 20 家核心机场品牌的持久化综合排位、独立编者评注、协议标签、起始报价及公开券码信息，并阐明目录位次与客观测速的区别。"
   canonicalPath="/rankings/"
   jsonLd={jsonLd}
 >
@@ -36,7 +62,7 @@ const group46Label = RANKINGS_LOCK.group4to6.map((x) => `${x.name} (#${x.rank})`
       <span class="jcb-code">卷一 · 综合名录</span>
       <h1 style="margin-top:8px;">2027 综合排行名录（20 家核心词条）</h1>
       <p class="jcb-page-lead">
-        词典封面、排行总表与工具模块共用同一份静态排序档案，避免跨页错位。前三位与第七至第九位为固定席次；第四至第六位建站初期一次锁定为：{group46Label}；第十至第二十位由其余十一家一次性随机固存。
+        全站各处共用这份静态目录次序，防止翻页之后位次互相打架。前三位与第七至第九位系固定席次；第四至第六位由建站初一次摇定并封存：{group46Label}；第十至第二十位同样一次性随机排定。
       </p>
     </div>
   </div>
@@ -44,71 +70,81 @@ const group46Label = RANKINGS_LOCK.group4to6.map((x) => `${x.name} (#${x.rank})`
   <section class="jcb-section">
     <div class="jcb-container">
       <div class="jcb-answer-first">
-        <strong>阅读提醒：</strong>此名录系编辑目录与业务协同排序，绝非实验室实时测速名次。理性选型请结合下表起始周期、协议兼容、券码条件，并配合 <a href="/pricing/">资费索引</a> 与 <a href="/tools/compare/">横向对照表</a> 复核。
+        <strong>看榜前的提醒：</strong>目录顺序反映的是编纂与业务协同规则，不是某间测速房出具的瞬时跑分冠军表。请把眼光放宽到每张词条卡内附的编者短评、协议兼容和计费灵活性上，再结合 <a href="/pricing/">四篇资费总表</a> 做最终判断。
       </div>
 
-      <div class="jcb-table-wrap">
-        <table class="jcb-table">
-          <thead>
-            <tr>
-              <th>位次</th>
-              <th>品牌词条</th>
-              <th>线路 / 协议</th>
-              <th>起始参考方案</th>
-              <th>公开优惠码</th>
-              <th>档位数</th>
-              <th>入口</th>
-            </tr>
-          </thead>
-          <tbody>
-            {BRANDS.map((b) => {
-              const lowest = getLowestDisplayEntryForBrand(b.slug);
-              const planCount = getPlansForBrand(b.slug).length;
-              return (
-                <tr>
-                  <td>
-                    <span class={`jcb-rank-num ${b.rank === 1 ? 'is-top' : ''}`}>#{b.rank}</span>
-                  </td>
-                  <td>
-                    <a href={`/providers/${b.slug}/`} style="font-weight:700;color:var(--jcb-ink);">{b.name}</a>
-                  </td>
-                  <td>
-                    <div>{b.lineType}</div>
-                    <div class="jcb-small jcb-muted">{b.protocols.join(' / ')}</div>
-                  </td>
-                  <td>
-                    {lowest && (
-                      <>
-                        <PriceCell view={lowest.view} />
-                        <div class="jcb-small jcb-muted">{lowest.plan.name} · {lowest.view.trafficDisplay}</div>
-                      </>
-                    )}
-                  </td>
-                  <td>
-                    <CouponButton code={b.couponCode} compact={true} />
-                  </td>
-                  <td class="jcb-mono">{planCount} 档</td>
-                  <td style="white-space:nowrap;">
-                    <a href={`/providers/${b.slug}/`} class="jcb-btn jcb-btn-subtle jcb-btn-sm">词条详情</a>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <!-- 20 Distinctive Encyclopedia Ledger Cards (Zero repeated rank boilerplate) -->
+      <div class="jcb-grid-2">
+        {BRANDS.map((b) => {
+          const lowest = getLowestDisplayEntryForBrand(b.slug);
+          const planCount = getPlansForBrand(b.slug).length;
+          return (
+            <article class="jcb-slip">
+              <div class="jcb-slip-head">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <span class={`jcb-rank-num ${b.rank === 1 ? 'is-top' : ''}`}>#{b.rank}</span>
+                  <h2 style="margin:0;font-size:1.2rem;">
+                    <a href={`/providers/${b.slug}/`} style="color:var(--jcb-ink);">{b.name}</a>
+                  </h2>
+                </div>
+                <span class="jcb-tag jcb-tag-muted">{planCount} 档</span>
+              </div>
+
+              <p class="jcb-small jcb-mb-0" style="color:var(--jcb-ink-2);line-height:1.68;">
+                {notes[b.slug]}
+              </p>
+
+              <dl class="jcb-slip-meta">
+                <dt>线路描述</dt>
+                <dd>{b.lineType}</dd>
+                <dt>协议栈</dt>
+                <dd class="jcb-mono jcb-small">{b.protocols.join(' / ')}</dd>
+                <dt>起始方案</dt>
+                <dd>
+                  {lowest && (
+                    <>
+                      <PriceCell view={lowest.view} />
+                      <div class="jcb-small jcb-muted">{lowest.plan.name} · {lowest.view.trafficDisplay}</div>
+                    </>
+                  )}
+                </dd>
+              </dl>
+
+              <div class="jcb-slip-foot">
+                <CouponButton code={b.couponCode} compact={true} />
+                <a href={`/providers/${b.slug}/`} class="jcb-btn jcb-btn-subtle jcb-btn-sm">展开详目 →</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- Scenario Selection Lanes -->
+      <div class="jcb-section-head jcb-mt-4">
+        <div>
+          <span class="jcb-section-kicker">卷一附篇 · 选型岔路</span>
+          <h2>按使用癖好反查候选名单</h2>
+        </div>
+      </div>
+      <div class="jcb-grid-2 jcb-mb-3">
+        {laneGuides.map((lane) => (
+          <article class="jcb-card jcb-card-spine">
+            <h3 style="margin-top:0;margin-bottom:6px;font-size:1.06rem;">{lane.title}</h3>
+            <div class="jcb-small" style="font-weight:700;color:var(--jcb-accent-hover);margin-bottom:6px;">{lane.picks}</div>
+            <p class="jcb-small jcb-muted jcb-mb-0">{lane.reason}</p>
+          </article>
+        ))}
+      </div>
+
+      <!-- Editorial Ranking Basis -->
+      <div class="jcb-card jcb-mt-3 jcb-prose">
+        <h2 style="font-size:1.22rem;">编者如何界定“位次价值”与“个人契合度”</h2>
+        <p class="jcb-small">第一，名录靠前往往代表我们在词条组织上赋予了较高的入口权重，但并不妨碍排在中后段的两档小厂恰好贴合你“低价留守”的特定需求；第二，二十家之中仅首列环球梯采用了统一八折参考换算并保留划线原价，其余十九席全部以实盘裸价示人，横向比数字时务必把这条标尺记在心里；第三，由于缺少可跨运营商复现的实时测试数据，本站绝不以虚假延迟排名误导读者，试水阶段永远建议先拿最小月票亲自检验所在城市的宽带表现。</p>
       </div>
 
       <p class="jcb-footnote">
-        所有价格均以 2026-12 归档快照为基准，实际订单金额及优惠规则以各服务商结算页为准。更多透明说明请查阅 <a href="/methodology/">编撰与排名方法论</a>。
+        以上内容基于 2026-12 归档截面整理，实时订单价格与优惠条件以各服务商结账界面显示为准。详情见 <a href="/methodology/">编撰与排名方法论</a> 与 <a href="/disclosure/">商业合作与推广披露</a>。
       </p>
-
-      <div class="jcb-card jcb-mt-4 jcb-prose">
-        <h2 style="font-size:1.22rem;">读懂本名录的四个核查维度</h2>
-        <p class="jcb-small"><strong>维度一（试错门槛）：</strong>新读者不宜因排位靠前就直接购入全年周期，应先在词条内挑一档低价月付或小流量入门包，用实际本地宽带验证晚高峰响应与常用应用兼容状况。</p>
-        <p class="jcb-small"><strong>维度二（结构冗余度）：</strong>部分位次靠后的服务商同样配备买断备用包或双协议栈，在“副通道应急”或“老设备过渡”场景下反而具备独特互补价值。</p>
-        <p class="jcb-small"><strong>维度三（折扣边界）：</strong>表中唯有第一席应用统一八折派生参考价并附划线原价，其余十九席全部以实盘原价列出；比较时请务必留意这一口径区别。</p>
-        <p class="jcb-small jcb-mb-0"><strong>维度四（动态时效）：</strong>第三方运营格局与资费策略会随季度调整，本站每轮勘误都会记录更新时间戳，读者下单前请始终复核服务商当前结算界面。</p>
-      </div>
     </div>
   </section>
 </BaseLayout>

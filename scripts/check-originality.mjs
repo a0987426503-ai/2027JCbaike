@@ -253,6 +253,11 @@ for (const f of myFiles) {
   const rawRatio = myRawGrams.size > 0 ? rawHits / myRawGrams.size : 0;
   const strictRatio = myStrictGrams.size > 0 ? strictHits / myStrictGrams.size : 0;
 
+  // Original Strict before excluding minimal fact tokens (identical denominator to Raw 8-gram against fact-excluded corpus)
+  let origStrictHits = 0;
+  for (const g of myRawGrams) if (histStrictNgrams.has(g)) origStrictHits++;
+  const origStrictPct = myRawGrams.size > 0 ? Number(((origStrictHits / myRawGrams.size) * 100).toFixed(2)) : 0;
+
   // Find top matching historical site & TRUE per-site contiguous overlap (>=40 chars from ONE site)
   let topSite = null;
   let topCount = 0;
@@ -314,6 +319,7 @@ for (const f of myFiles) {
     pageType,
     thresholdPct: Number((threshold * 100).toFixed(0)),
     rawPct: Number((rawRatio * 100).toFixed(2)),
+    origStrictPct,
     strictPct: Number((strictRatio * 100).toFixed(2)),
     proseOnlyStrictPct: proseStrictPct,
     rawDenom: myRawGrams.size,
@@ -388,9 +394,9 @@ ${Object.entries(byType).map(([k, v]) => `| \`${k}\` | ${v.count} | ≤${v.thres
 
 ## 逐页检测明细（按 Strict 降序）
 
-| 路由 | 类别 | 门槛 | Raw | Strict (含表格) | 仅正文 Strict | 最高相似来源 | 单站最长连续命中字 (并集) | 状态 |
-|:---|:---|---:|---:|---:|---:|:---|---:|:---:|
-${report.pages.map((p) => `| \`${p.route}\` | \`${p.pageType}\` | ≤${p.thresholdPct}% | ${p.rawPct}% | ${p.strictPct}% | ${p.proseOnlyStrictPct}% | \`${p.highestSource || '—'}\` | ${p.perSiteMaxConsecChars} (${p.unionMaxConsecChars}) | ${p.pass ? 'PASS' : 'FAIL'} |`).join('\n')}
+| 路由 | 类别 | 门槛 | Raw | 原始 Strict | 事实排除 Strict (验收值) | 仅正文 Strict (参考) | 最高相似来源 | 单站最长连续命中字 (并集) | 状态 |
+|:---|:---|---:|---:|---:|---:|---:|:---|---:|:---:|
+${report.pages.map((p) => `| \`${p.route}\` | \`${p.pageType}\` | ≤${p.thresholdPct}% | ${p.rawPct}% | ${p.origStrictPct}% | **${p.strictPct}%** | ${p.proseOnlyStrictPct}% | \`${p.highestSource || '—'}\` | ${p.perSiteMaxConsecChars} (${p.unionMaxConsecChars}) | ${p.pass ? 'PASS' : 'FAIL'} |`).join('\n')}
 `;
 fs.writeFileSync(path.join(root, 'qa-output/originality-baseline.md'), md, 'utf8');
 

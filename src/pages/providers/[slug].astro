@@ -4,6 +4,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import PriceCell from '../../components/PriceCell.astro';
 import CouponButton from '../../components/CouponButton.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import hqtEditorial from '../../data/huanqiuti-editorial.json';
 import {
   BRANDS,
   getBrandProfile,
@@ -41,6 +42,13 @@ const jsonLd = [
 ];
 
 const isHqt = brand.slug === 'huanqiuti';
+const hqtGroups = isHqt
+  ? [
+      { key: 'monthly', title: '五档按月续期主力梯队', note: hqtEditorial.groupCommentary.monthly, items: plans.filter((x) => x.plan.cycleType === 'monthly') },
+      { key: 'annual', title: '年度常驻学生方案', note: hqtEditorial.groupCommentary.annual, items: plans.filter((x) => x.plan.cycleType === 'annual') },
+      { key: 'onetime', title: '四档长期买断备袋', note: hqtEditorial.groupCommentary.onetime, items: plans.filter((x) => x.plan.cycleType === 'onetime') },
+    ]
+  : [];
 ---
 
 <BaseLayout
@@ -72,86 +80,162 @@ const isHqt = brand.slug === 'huanqiuti';
     <div class="jcb-container jcb-entry-layout">
       <!-- Left Main Encyclopedia Article -->
       <div class="jcb-prose">
-        <div class="jcb-answer-first">
-          <strong>词条摘要：</strong>{profile.overview}
-        </div>
+        {isHqt ? (
+          <>
+            <div class="jcb-answer-first">
+              <strong>开篇提要：</strong>{hqtEditorial.heroLead}
+            </div>
 
-        <h2>套餐结构与价格解读</h2>
-        <p>{profile.pricingAnalysis}</p>
+            <h2>三组计费形态拆分与完整十档账表</h2>
+            <p>{hqtEditorial.priceAuditWalkthrough}</p>
 
-        <div class="jcb-table-wrap jcb-mb-3">
-          <table class="jcb-table">
-            <thead>
-              <tr>
-                <th>套餐名称</th>
-                <th>周期</th>
-                <th>价格（月均优先）</th>
-                <th>流量与重置口径</th>
-                <th>折算单价</th>
-              </tr>
-            </thead>
-            <tbody>
-              {plans.map(({ plan, view }) => {
-                const cycleLabel =
-                  plan.cycleType === 'monthly'
-                    ? '月付'
-                    : plan.cycleType === 'annual'
-                      ? '年付重置'
-                      : plan.cycleType === 'custom'
-                        ? '年付总量'
-                        : '不限时';
-                return (
+            {hqtGroups.map((grp) => (
+              <div class="jcb-card jcb-card-spine jcb-mb-3">
+                <h3 style="margin-top:0;margin-bottom:6px;">{grp.title}（{grp.items.length} 档）</h3>
+                <p class="jcb-small jcb-muted jcb-mb-2">{grp.note}</p>
+                <div class="jcb-table-wrap">
+                  <table class="jcb-table" style="min-width:560px;">
+                    <thead>
+                      <tr>
+                        <th>档位</th>
+                        <th>展示报价与划线原价</th>
+                        <th>额度与重置性质</th>
+                        <th>折合单价</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {grp.items.map(({ plan, view }) => (
+                        <tr>
+                          <td style="font-weight:700;">{plan.name}</td>
+                          <td><PriceCell view={view} /></td>
+                          <td>
+                            <div>{view.trafficDisplay}</div>
+                            <div class="jcb-small jcb-muted">{plan.resetRule}</div>
+                          </td>
+                          <td>
+                            <span class="jcb-mono" style="font-weight:600;">{formatUnitPrice(view.unitPricePerGbCny)}</span>
+                            <div class="jcb-small jcb-muted">{view.unitPriceNote}</div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ))}
+
+            <h2>月度阶梯的边际单价变化坡度</h2>
+            <p>把五级月票依次对比，可以直观看出每往上跨一档到底值不值得多付那笔预算：</p>
+            <div class="jcb-grid-2 jcb-mb-3">
+              {hqtEditorial.marginalAnalysis.map((row) => (
+                <article class="jcb-card" style="padding:14px 16px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                    <strong style="font-size:0.95rem;">{row.step}</strong>
+                    <span class="jcb-code">{row.delta}</span>
+                  </div>
+                  <p class="jcb-small jcb-muted jcb-mb-0">{row.insight}</p>
+                </article>
+              ))}
+            </div>
+
+            <h2>年票与单月试水的真实权衡</h2>
+            <p>{hqtEditorial.monthlyVsAnnualNote}</p>
+
+            <h2>四类典型使用情境与选档建议</h2>
+            <div class="jcb-grid-2 jcb-mb-3">
+              {hqtEditorial.scenarioCards.map((sc) => (
+                <article class="jcb-card jcb-card-spine" style="padding:14px 16px;">
+                  <span class="jcb-tag" style="margin-bottom:6px;">{sc.tag}</span>
+                  <div style="font-weight:700;font-size:0.94rem;margin-bottom:6px;">{sc.planHint}</div>
+                  <p class="jcb-small jcb-muted jcb-mb-0">{sc.desc}</p>
+                </article>
+              ))}
+            </div>
+
+            <h2>协议、客户端与独立判断</h2>
+            <p>{profile.lineAndProtocolNote}</p>
+            <p>{profile.clientCompatibilityNote}</p>
+            <p>{hqtEditorial.independentPick}</p>
+          </>
+        ) : (
+          <>
+            <div class="jcb-answer-first">
+              <strong>词条摘要：</strong>{profile.overview}
+            </div>
+
+            <h2>套餐结构与价格解读</h2>
+            <p>{profile.pricingAnalysis}</p>
+
+            <div class="jcb-table-wrap jcb-mb-3">
+              <table class="jcb-table">
+                <thead>
                   <tr>
-                    <td style="font-weight:600;">{plan.name}</td>
-                    <td><span class="jcb-tag jcb-tag-muted">{cycleLabel}</span></td>
-                    <td><PriceCell view={view} /></td>
-                    <td>
-                      <div>{view.trafficDisplay}</div>
-                      <div class="jcb-small jcb-muted">{plan.resetRule}</div>
-                    </td>
-                    <td>
-                      <span class="jcb-mono" style="font-weight:600;">{formatUnitPrice(view.unitPricePerGbCny)}</span>
-                      <div class="jcb-small jcb-muted">{view.unitPriceNote}</div>
-                    </td>
+                    <th>套餐名称</th>
+                    <th>周期</th>
+                    <th>价格（月均优先）</th>
+                    <th>流量与重置口径</th>
+                    <th>折算单价</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {isHqt && (
-          <p class="jcb-footnote jcb-mb-3">
-            说明：上表划线价为归档原价，主显示为按统一系数 0.8 派生的参考金额，实际成交价格及优惠适用条件以服务商结算页为准。
-          </p>
+                </thead>
+                <tbody>
+                  {plans.map(({ plan, view }) => {
+                    const cycleLabel =
+                      plan.cycleType === 'monthly'
+                        ? '月付'
+                        : plan.cycleType === 'annual'
+                          ? '年付重置'
+                          : plan.cycleType === 'custom'
+                            ? '年付总量'
+                            : '不限时';
+                    return (
+                      <tr>
+                        <td style="font-weight:600;">{plan.name}</td>
+                        <td><span class="jcb-tag jcb-tag-muted">{cycleLabel}</span></td>
+                        <td><PriceCell view={view} /></td>
+                        <td>
+                          <div>{view.trafficDisplay}</div>
+                          <div class="jcb-small jcb-muted">{plan.resetRule}</div>
+                        </td>
+                        <td>
+                          <span class="jcb-mono" style="font-weight:600;">{formatUnitPrice(view.unitPricePerGbCny)}</span>
+                          <div class="jcb-small jcb-muted">{view.unitPriceNote}</div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <h2>线路与协议属性</h2>
+            <p>{profile.lineAndProtocolNote}</p>
+
+            <h2>客户端适配参考</h2>
+            <p>{profile.clientCompatibilityNote}</p>
+
+            <div class="jcb-grid-2 jcb-mt-3 jcb-mb-3">
+              <div class="jcb-card jcb-card-spine">
+                <h3 style="margin-bottom:8px;">较为适合的群体</h3>
+                <ul style="margin:0;padding-left:18px;">
+                  {profile.bestFor.map((item) => (
+                    <li style="margin-bottom:6px;" class="jcb-small">{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div class="jcb-card">
+                <h3 style="margin-bottom:8px;">选购前留意事项</h3>
+                <ul style="margin:0;padding-left:18px;">
+                  {profile.considerations.map((item) => (
+                    <li style="margin-bottom:6px;" class="jcb-small">{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <h2>选购小结</h2>
+            <p>{profile.selectionSummary}</p>
+          </>
         )}
-
-        <h2>线路与协议属性</h2>
-        <p>{profile.lineAndProtocolNote}</p>
-
-        <h2>客户端适配参考</h2>
-        <p>{profile.clientCompatibilityNote}</p>
-
-        <div class="jcb-grid-2 jcb-mt-3 jcb-mb-3">
-          <div class="jcb-card jcb-card-spine">
-            <h3 style="margin-bottom:8px;">较为适合的群体</h3>
-            <ul style="margin:0;padding-left:18px;">
-              {profile.bestFor.map((item) => (
-                <li style="margin-bottom:6px;" class="jcb-small">{item}</li>
-              ))}
-            </ul>
-          </div>
-          <div class="jcb-card">
-            <h3 style="margin-bottom:8px;">选购前留意事项</h3>
-            <ul style="margin:0;padding-left:18px;">
-              {profile.considerations.map((item) => (
-                <li style="margin-bottom:6px;" class="jcb-small">{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <h2>选购小结</h2>
-        <p>{profile.selectionSummary}</p>
 
         <h2 class="jcb-mt-4">{brand.name} 常见问答（{faqs.length} 条）</h2>
         <FaqAccordion items={faqs} defaultOpenFirst={false} />

@@ -49,7 +49,7 @@ function writeManifestAndSums(stageDir, meta) {
 }
 
 // 1. Source ZIP directly from git archive
-const sourceZip = path.join(zipsDir, `2027jichangbaike.ink-TASK01-source-${shortSha}.zip`);
+const sourceZip = path.join(zipsDir, `2027jichangbaike.ink-TASK01-R1-source-${shortSha}.zip`);
 if (fs.existsSync(sourceZip)) fs.unlinkSync(sourceZip);
 execSync(`git archive --format=zip --output="${sourceZip}" ${fullSha}`, { cwd: root, stdio: 'inherit' });
 const sourceCheck = verifyZip(sourceZip);
@@ -58,14 +58,14 @@ const sourceCheck = verifyZip(sourceZip);
 const qaStage = path.join(zipsDir, '_stage_qa');
 fs.rmSync(qaStage, { recursive: true, force: true });
 fs.mkdirSync(qaStage, { recursive: true });
-for (const f of ['ssot-audit.json', 'pricing-audit.json', 'qa-verify.json', 'sitemap-audit.md', 'faq-audit.md', 'originality-baseline.json', 'originality-baseline.md', 'browser-qa.json', 'visual-diff.json', 'visual-diff.md', 'historical-screenshot-coverage.json', 'task01-qa-all.log', 'npm-audit.json']) {
+for (const f of ['ssot-audit.json', 'pricing-audit.json', 'qa-verify.json', 'sitemap-audit.md', 'faq-audit.md', 'originality-baseline.json', 'originality-baseline.md', 'r1-hit-attribution.json', 'r1-hit-attribution.md', 'browser-qa.json', 'visual-diff.json', 'visual-diff.md', 'historical-screenshot-coverage.json', 'task01-r1-qa-all.log', 'npm-audit.json']) {
   const src = path.join(outDir, f);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(qaStage, f));
 }
 // Copy key scripts for reproducibility
 const qaScripts = path.join(qaStage, 'scripts');
 fs.mkdirSync(qaScripts, { recursive: true });
-for (const s of ['extract-ssot.mjs', 'verify-ssot.mjs', 'verify-pricing.mjs', 'qa-verify.mjs', 'check-originality.mjs', 'check-template-diff.mjs', 'run-browser-qa.mjs', 'collect-historical-screenshots.mjs', 'build-zips.mjs']) {
+for (const s of ['extract-ssot.mjs', 'verify-ssot.mjs', 'verify-pricing.mjs', 'qa-verify.mjs', 'diagnose-r1-hits.mjs', 'check-originality.mjs', 'check-template-diff.mjs', 'run-browser-qa.mjs', 'collect-historical-screenshots.mjs', 'build-zips.mjs']) {
   const src = path.join(root, 'scripts', s);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(qaScripts, s));
 }
@@ -73,8 +73,8 @@ for (const s of ['extract-ssot.mjs', 'verify-ssot.mjs', 'verify-pricing.mjs', 'q
 fs.writeFileSync(path.join(qaStage, 'git-tree.txt'), execSync(`git ls-tree -r --name-only ${fullSha}`, { cwd: root, encoding: 'utf8' }), 'utf8');
 fs.writeFileSync(path.join(qaStage, 'git-status.txt'), execSync('git status --short', { cwd: root, encoding: 'utf8' }) || '(clean)\n', 'utf8');
 fs.writeFileSync(path.join(qaStage, 'git-remote.txt'), execSync('git remote -v', { cwd: root, encoding: 'utf8' }) || '(no remote configured)\n', 'utf8');
-writeManifestAndSums(qaStage, { title: '2027机场百科 TASK 01 QA 与原始证据包', type: 'qa_evidence' });
-const qaZip = path.join(zipsDir, `2027jichangbaike.ink-TASK01-qa-evidence-${shortSha}.zip`);
+writeManifestAndSums(qaStage, { title: '2027机场百科 TASK 01-R1 QA 与原始证据包', type: 'qa_evidence' });
+const qaZip = path.join(zipsDir, `2027jichangbaike.ink-TASK01-R1-qa-evidence-${shortSha}.zip`);
 makeZipViaPowerShell(qaStage, qaZip);
 const qaCheck = verifyZip(qaZip);
 fs.rmSync(qaStage, { recursive: true, force: true });
@@ -91,8 +91,8 @@ for (const d of ['screenshots', 'historical-screenshots']) {
   const src = path.join(outDir, d);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(visStage, d), { recursive: true });
 }
-writeManifestAndSums(visStage, { title: '2027机场百科 TASK 01 视觉证据包', type: 'visual_evidence' });
-const visZip = path.join(zipsDir, `2027jichangbaike.ink-TASK01-visual-evidence-${shortSha}.zip`);
+writeManifestAndSums(visStage, { title: '2027机场百科 TASK 01-R1 视觉证据包', type: 'visual_evidence' });
+const visZip = path.join(zipsDir, `2027jichangbaike.ink-TASK01-R1-visual-evidence-${shortSha}.zip`);
 makeZipViaPowerShell(visStage, visZip);
 const visCheck = verifyZip(visZip);
 fs.rmSync(visStage, { recursive: true, force: true });

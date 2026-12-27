@@ -3,23 +3,118 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import PriceCell from '../../components/PriceCell.astro';
 import { BRANDS, PLANS } from '../../lib/ssot';
-import { computePlanPriceView, formatUnitPrice } from '../../lib/pricing';
+import { computePlanPriceView, formatMoney, formatUnitPrice } from '../../lib/pricing';
 import { buildBreadcrumbSchema } from '../../lib/seo';
 
 const brandMap = new Map(BRANDS.map((b) => [b.slug, b]));
 
-const enrichedPlans = PLANS.map((p) => {
+const enriched = PLANS.map((p) => {
   const brand = brandMap.get(p.brandSlug)!;
   const view = computePlanPriceView(p);
-  const effectiveMonthly =
-    view.monthlyEquivalentDisplayCny ?? (p.cycleType === 'monthly' ? view.displayPriceCny : null);
-  return {
-    plan: p,
-    brand,
-    view,
-    effectiveMonthly,
-  };
+  return { plan: p, brand, view };
 });
+
+function conciseRuleTag(plan: (typeof PLANS)[number]): string {
+  if (plan.cycleType === 'onetime') return '买断留存';
+  if (plan.trafficBasis === 'annual_total') return '整年共池';
+  if (plan.cycleType === 'annual') {
+    return plan.isLowerBoundTraffic ? '下限三十' : '按月补额';
+  }
+  return '单月续期';
+}
+
+const chapters = [
+  {
+    id: 'ch-monthly',
+    code: '第一篇',
+    cycleKey: 'monthly',
+    title: '月度续期常规档',
+    intro: '适合初访试水、宽带环境常变动或不想提前锁定全年现金流的读者。全部以单月为账期，月底未耗尽部分通常不滚入下期。',
+    items: enriched.filter((x) => x.plan.cycleType === 'monthly'),
+  },
+  {
+    id: 'ch-annual',
+    code: '第二篇',
+    cycleKey: 'annual',
+    title: '年度一次付 · 按月补额档',
+    intro: '主读数先把整年账单摊平到每月，方便与月票同尺衡量；旁边紧随一次付清的年度总金额。切记这是预付年费，不是月度分期。',
+    items: enriched.filter((x) => x.plan.cycleType === 'annual'),
+  },
+  {
+    id: 'ch-pool',
+    code: '第三篇',
+    cycleKey: 'custom',
+    title: '全年共用弹性总量池',
+    intro: '把整整十二个月的额度一次性注入同一个池子，平时少用、赶工或出差月猛用。此处仅折算年费月均额，绝不把全年总额度拆写成每月配额。',
+    items: enriched.filter((x) => x.plan.cycleType === 'custom'),
+  },
+  {
+    id: 'ch-onetime',
+    code: '第四篇',
+    cycleKey: 'onetime',
+    title: '一次性买断不限时备袋',
+    intro: '买下即长期留存，没有每月清零的时间压力。它们单价通常高于大流量月票，真正发光的舞台是低频应急、差旅酒店或副线保险。',
+    items: enriched.filter((x) => x.plan.cycleType === 'onetime'),
+  },
+];
+
+// Deterministic budget breakdown across ALL 78 plans
+const monthlyLike = enriched.filter((x) => x.plan.cycleType !== 'onetime');
+const bucketUnder20 = monthlyLike.filter((x) => (x.view.monthlyEquivalentDisplayCny ?? x.view.displayPriceCny) <= 20).length;
+const bucket20to40 = monthlyLike.filter((x) => {
+  const m = x.view.monthlyEquivalentDisplayCny ?? x.view.displayPriceCny;
+  return m > 20 && m <= 40;
+}).length;
+const bucketOver40 = monthlyLike.filter((x) => (x.view.monthlyEquivalentDisplayCny ?? x.view.displayPriceCny) > 40).length;
+
+const sample150 = enriched
+  .filter((x) => x.plan.cycleType === 'monthly' && x.plan.trafficGb === 150)
+  .sort((a, b) => a.view.displayPriceCny - b.view.displayPriceCny);
+
+const annual60 = enriched
+  .filter((x) => x.plan.cycleType === 'annual' && x.plan.trafficGb === 60)
+  .sort((a, b) => a.view.displayPriceCny - b.view.displayPriceCny);
+
+const entry100to125 = enriched
+  .filter((x) => x.plan.cycleType === 'monthly' && x.plan.trafficGb >= 100 && x.plan.trafficGb <= 125)
+  .sort((a, b) => (a.view.unitPricePerGbCny ?? 99) - (b.view.unitPricePerGbCny ?? 99));
+
+const onetimeSorted = enriched
+  .filter((x) => x.plan.cycleType === 'onetime')
+  .sort((a, b) => a.plan.trafficGb - b.plan.trafficGb || a.view.displayPriceCny - b.view.displayPriceCny);
+
+const pitfalls = [
+  {
+    code: '误区甲',
+    title: '盯着最低单价直接跳到顶配',
+    body: '一千吉字节以上的月票确实能把名义单价压到一毛以内，可若个人整月只浏览五六十吉字节网页，剩下九成配额月底清零，真实花出去的每一吉字节反而远高于小包。',
+  },
+  {
+    code: '误区乙',
+    title: '把整年弹性池错读成每月定额',
+    body: '闪跃一太字节与暮光、灵动七十吉字节年度池都属于全年共用库容。账单页把年费摊成月均读数只是为了方便比较钱包压力，绝不能顺手把库容也除以十二理解。',
+  },
+  {
+    code: '误区丙',
+    title: '忽略节点倍率暗中拉高扣费',
+    body: '同样标着一百吉字节的月票，若主力常用区域长期挂在两倍或三倍系数上，实际能够传输的网页和视频容量只剩标称值的一半甚至三分之一，核对面板倍率至关重要。',
+  },
+  {
+    code: '误区丁',
+    title: '混淆参考折后读数与最终应付额',
+    body: '本册只有名录首列环球梯按统一零点八系数呈现参考折后价并附划线原价。其它十九席均以实盘归档原价陈列，下单前请务必核实结账按钮旁显示的实时总价。',
+  },
+  {
+    code: '误区戊',
+    title: '忽视公开券码的大小写与适用周期',
+    body: '字母错位、前后多敲空格或者套用在不支持折扣的促销档上，都会让券码无法触发抵扣。遇上没有公开券码的六家词条，直接拿裸价参评更省心。',
+  },
+  {
+    code: '误区己',
+    title: '新接触服务商立刻买断全年账期',
+    body: '年票省心省账的前提是你已亲身确认本地宽带在晚高峰顺畅兼容。更理智的做法是用一张便宜月票跑完四周，拿到真实流量曲线后再权衡是否拉长账期。',
+  },
+];
 
 const jsonLd = buildBreadcrumbSchema([
   { name: '首页', path: '/' },
@@ -29,131 +124,247 @@ const jsonLd = buildBreadcrumbSchema([
 
 <BaseLayout
   title="78 档资费索引总表 — 套餐月均价与单 GB 成本对照 | 2027机场百科"
-  description="汇总 20 家核心品牌全部 78 档归档参考套餐，支持按品牌、计费周期与月均预算筛选。年付统一突出折合月均价，全年共用总量不折算月流量。"
+  description="按月度续期、年度按月补额、整年弹性总池与一次性备袋四篇归类收录全部 78 档参考套餐，支持即时筛选与排序。"
   canonicalPath="/pricing/"
   jsonLd={jsonLd}
 >
   <div class="jcb-page-head">
     <div class="jcb-container">
       <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '资费索引' }]} />
-      <span class="jcb-code">卷二 · 资费账簿</span>
+      <span class="jcb-code">卷二 · 资费年鉴</span>
       <h1 style="margin-top:8px;">78 档资费索引总表</h1>
       <p class="jcb-page-lead">
-        把二十家服务商的月度重置包、年度按月重置包、全年共用总量池以及一次性买断包并列排入同一本可筛选账簿。所有年度方案均把折合月均花费放在主读数位置，并紧跟标出全年一次应付金额。
+        拒绝把四套截然不同的计费逻辑硬塞进同一锅粥：全库七十八档归档方案已按账期脾性拆成四篇分卷陈列，下方配齐筛选器、预算带统计与同容量对照算例。
       </p>
     </div>
   </div>
 
   <section class="jcb-section">
     <div class="jcb-container">
-      <div class="jcb-answer-first">
-        <strong>翻账三步法：</strong>① 先按“周期类型”过滤——新手试错优先看“月付”，长期轻用再看“年付重置”；② 遇到“年付总量”时务必看清是全年共用总池，切勿将其误作每月配额；③ 对照最右侧“折算单价”前，先确认你的月均真实需求以免为闲置流量买单。
+      <!-- Quick Chapter Jump & Budget Snapshot -->
+      <div class="jcb-grid-4 jcb-mb-3">
+        <a href="#ch-monthly" class="jcb-card jcb-card-spine" style="padding:14px;text-decoration:none;color:var(--jcb-ink);">
+          <span class="jcb-code">第一篇</span>
+          <div style="font-weight:700;margin-top:6px;">月度续期常规档</div>
+          <div class="jcb-small jcb-muted jcb-mono">{chapters[0].items.length} 档 →</div>
+        </a>
+        <a href="#ch-annual" class="jcb-card jcb-card-spine" style="padding:14px;text-decoration:none;color:var(--jcb-ink);">
+          <span class="jcb-code">第二篇</span>
+          <div style="font-weight:700;margin-top:6px;">年度按月补额档</div>
+          <div class="jcb-small jcb-muted jcb-mono">{chapters[1].items.length} 档 →</div>
+        </a>
+        <a href="#ch-pool" class="jcb-card jcb-card-spine" style="padding:14px;text-decoration:none;color:var(--jcb-ink);">
+          <span class="jcb-code">第三篇</span>
+          <div style="font-weight:700;margin-top:6px;">整年共用弹性池</div>
+          <div class="jcb-small jcb-muted jcb-mono">{chapters[2].items.length} 档 →</div>
+        </a>
+        <a href="#ch-onetime" class="jcb-card jcb-card-spine" style="padding:14px;text-decoration:none;color:var(--jcb-ink);">
+          <span class="jcb-code">第四篇</span>
+          <div style="font-weight:700;margin-top:6px;">长期买断应急袋</div>
+          <div class="jcb-small jcb-muted jcb-mono">{chapters[3].items.length} 档 →</div>
+        </a>
       </div>
+
+      <!-- Interactive Filter Bar -->
       <div class="jcb-filter-bar" data-jcb-pricing-filters>
         <div class="jcb-field">
-          <label for="pf-brand">筛选品牌</label>
+          <label for="pf-brand">限定服务商</label>
           <select id="pf-brand">
-            <option value="">全部 20 家品牌</option>
+            <option value="">全部二十家</option>
             {BRANDS.map((b) => (
               <option value={b.slug}>#{b.rank} {b.name}</option>
             ))}
           </select>
         </div>
         <div class="jcb-field">
-          <label for="pf-cycle">计费周期</label>
+          <label for="pf-cycle">查看篇目</label>
           <select id="pf-cycle">
-            <option value="">全部周期</option>
-            <option value="monthly">月付重置</option>
-            <option value="annual">年付（按月重置）</option>
-            <option value="custom">年付（全年共用总量）</option>
-            <option value="onetime">一次性不限时买断</option>
+            <option value="">全部四篇</option>
+            <option value="monthly">仅第一篇：月度续期</option>
+            <option value="annual">仅第二篇：年度补额</option>
+            <option value="custom">仅第三篇：弹性年池</option>
+            <option value="onetime">仅第四篇：买断备袋</option>
           </select>
         </div>
         <div class="jcb-field">
-          <label for="pf-keyword">关键词检索</label>
-          <input id="pf-keyword" type="search" placeholder="如：不限时 / 60GB / 轻享" />
+          <label for="pf-keyword">字词筛选</label>
+          <input id="pf-keyword" type="search" placeholder="输入档名、容量或品牌…" />
         </div>
         <div class="jcb-field" style="flex:0 0 180px;">
-          <label for="pf-sort">排序方式</label>
+          <label for="pf-sort">篇内排列</label>
           <select id="pf-sort">
-            <option value="rank">按名录位次</option>
-            <option value="price-asc">按展示价由低到高</option>
-            <option value="unit-asc">按单 GB 成本由低到高</option>
-            <option value="traffic-desc">按标称流量由高到低</option>
+            <option value="rank">顺应名录位次</option>
+            <option value="price-asc">价格自低至高</option>
+            <option value="unit-asc">单价自低至高</option>
+            <option value="traffic-desc">容量自高至低</option>
           </select>
         </div>
       </div>
 
-      <p class="jcb-small jcb-muted jcb-mb-2">
-        当前匹配：<strong class="jcb-mono" id="pf-count">{enrichedPlans.length}</strong> / {enrichedPlans.length} 档参考方案
+      <p class="jcb-small jcb-muted jcb-mb-3">
+        实时命中合计：<strong class="jcb-mono" id="pf-count">{enriched.length}</strong> / {enriched.length} 档
       </p>
 
-      <div class="jcb-table-wrap">
-        <table class="jcb-table" id="pf-table">
-          <thead>
-            <tr>
-              <th>品牌 / 位次</th>
-              <th>套餐名称</th>
-              <th>周期类型</th>
-              <th>价格（月均优先）</th>
-              <th>流量与重置口径</th>
-              <th>折算单价</th>
-            </tr>
-          </thead>
-          <tbody id="pf-tbody">
-            {enrichedPlans.map(({ plan, brand, view }) => {
-              const cycleLabel =
-                plan.cycleType === 'monthly'
-                  ? '月付'
-                  : plan.cycleType === 'annual'
-                    ? '年付重置'
-                    : plan.cycleType === 'custom'
-                      ? '年付总量'
-                      : '不限时';
-              return (
-                <tr
-                  data-brand={brand.slug}
-                  data-cycle={plan.cycleType}
-                  data-rank={brand.rank}
-                  data-price={view.displayPriceCny}
-                  data-unit={view.unitPricePerGbCny ?? 999}
-                  data-traffic={plan.trafficGb}
-                  data-text={`${brand.name} ${plan.name} ${view.trafficDisplay} ${cycleLabel}`.toLowerCase()}
-                >
-                  <td style="white-space:nowrap;">
-                    <span class={`jcb-rank-num ${brand.rank === 1 ? 'is-top' : ''}`} style="margin-right:6px;">
-                      #{brand.rank}
-                    </span>
-                    <a href={`/providers/${brand.slug}/`} style="font-weight:600;color:var(--jcb-ink);">{brand.name}</a>
-                  </td>
-                  <td style="font-weight:600;">{plan.name}</td>
-                  <td><span class="jcb-tag jcb-tag-muted">{cycleLabel}</span></td>
-                  <td><PriceCell view={view} /></td>
-                  <td>
-                    <div>{view.trafficDisplay}</div>
-                    <div class="jcb-small jcb-muted">{plan.resetRule}</div>
-                  </td>
-                  <td>
-                    <span class="jcb-mono" style="font-weight:600;">{formatUnitPrice(view.unitPricePerGbCny)}</span>
-                    <div class="jcb-small jcb-muted">{view.unitPriceNote}</div>
-                  </td>
+      <!-- 4 Cycle Chapters -->
+      {chapters.map((ch) => (
+        <section id={ch.id} class="jcb-mb-3" data-pf-chapter={ch.cycleKey} style="margin-bottom:32px;">
+          <div class="jcb-section-head" style="margin-bottom:12px;">
+            <div>
+              <span class="jcb-section-kicker">{ch.code} · {ch.items.length} 档</span>
+              <h2 style="font-size:1.38rem;">{ch.title}</h2>
+            </div>
+            <span class="jcb-small jcb-muted jcb-mono" data-ch-count>{ch.items.length} 项可见</span>
+          </div>
+          <p class="jcb-small jcb-muted jcb-mb-2">{ch.intro}</p>
+
+          <div class="jcb-table-wrap">
+            <table class="jcb-table">
+              <thead>
+                <tr>
+                  <th>服务商</th>
+                  <th>档位</th>
+                  <th>费用读数</th>
+                  <th>容量属性</th>
+                  <th>折算单价</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {ch.items.map(({ plan, brand, view }) => (
+                  <tr
+                    data-brand={brand.slug}
+                    data-cycle={plan.cycleType}
+                    data-rank={brand.rank}
+                    data-price={view.displayPriceCny}
+                    data-unit={view.unitPricePerGbCny ?? 999}
+                    data-traffic={plan.trafficGb}
+                    data-text={`${brand.name} ${plan.name} ${plan.trafficGb}gb ${conciseRuleTag(plan)}`.toLowerCase()}
+                  >
+                    <td style="white-space:nowrap;">
+                      <span class={`jcb-rank-num ${brand.rank === 1 ? 'is-top' : ''}`} style="margin-right:6px;">#{brand.rank}</span>
+                      <a href={`/providers/${brand.slug}/`} style="font-weight:600;color:var(--jcb-ink);">{brand.name}</a>
+                    </td>
+                    <td style="font-weight:600;">{plan.name}</td>
+                    <td><PriceCell view={view} /></td>
+                    <td>
+                      <div class="jcb-mono jcb-small" style="font-weight:600;">
+                        {plan.cycleType === 'onetime'
+                          ? `${plan.trafficGb} GB（备袋）`
+                          : plan.trafficBasis === 'annual_total'
+                            ? `${plan.trafficGb} GB / 整年池`
+                            : plan.isLowerBoundTraffic
+                              ? `30–50 GB / 月`
+                              : `${plan.trafficGb} GB / 月`}
+                      </div>
+                      <div class="jcb-small jcb-muted">{conciseRuleTag(plan)}</div>
+                    </td>
+                    <td>
+                      <span class="jcb-mono" style="font-weight:600;">{formatUnitPrice(view.unitPricePerGbCny)}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+
+      <!-- Original Data-Driven Encyclopedia Almanac Analysis -->
+      <div class="jcb-section-head jcb-mt-4">
+        <div>
+          <span class="jcb-section-kicker">卷二附篇 · 算账心得</span>
+          <h2>三则来自真实账簿的横向观察</h2>
+        </div>
+      </div>
+
+      <div class="jcb-grid-3 jcb-mb-3">
+        <article class="jcb-card jcb-card-spine">
+          <h3 style="margin-top:0;font-size:1.05rem;">预算带分布实盘统计</h3>
+          <p class="jcb-small jcb-muted">在剔除买断备袋后的 {monthlyLike.length} 档周期方案里（年费按月均口径折算）：</p>
+          <ul style="margin:0;padding-left:18px;" class="jcb-small">
+            <li>月均二十元以内：<strong>{bucketUnder20} 档</strong>（多为入门轻用及年付保活）；</li>
+            <li>月均二十至四十元：<strong>{bucket20to40} 档</strong>（日常主力集中区）；</li>
+            <li>月均四十元以上：<strong>{bucketOver40} 档</strong>（偏好多端重度消费）。</li>
+          </ul>
+        </article>
+
+        <article class="jcb-card">
+          <h3 style="margin-top:0;font-size:1.05rem;">同为 150 GB 月票价差</h3>
+          <p class="jcb-small jcb-muted">同容量档位最容易看出定价风格差异：</p>
+          <ul style="margin:0;padding-left:18px;" class="jcb-small">
+            {sample150.map(({ brand, view }) => (
+              <li><a href={`/providers/${brand.slug}/`} style="color:var(--jcb-ink);font-weight:600;">{brand.name}</a>：<span class="jcb-mono">{formatMoney(view.displayPriceCny)}</span>（{formatUnitPrice(view.unitPricePerGbCny)}）</li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="jcb-card">
+          <h3 style="margin-top:0;font-size:1.05rem;">闲置浪费会悄然翻倍单价</h3>
+          <p class="jcb-small jcb-muted">
+            假定某人每月真实只浏览四十吉字节资料，却盯着低单价购入六百吉字节大包，表面单价不到一毛钱，实际摊到每耗掉一吉字节的花费立刻翻了十五倍。选购顺序永远应该是“先记两周真实流量，再卡对应预算档”。
+          </p>
+        </article>
+      </div>
+
+      <!-- Cross-Brand Real SSOT Cohort Deep Comparison -->
+      <div class="jcb-section-head jcb-mt-4">
+        <div>
+          <span class="jcb-section-kicker">卷二深篇 · 同级对账</span>
+          <h2>三组热门容量带实盘横向拆解</h2>
+        </div>
+      </div>
+
+      <div class="jcb-grid-3 jcb-mb-3">
+        <article class="jcb-card jcb-card-spine">
+          <h3 style="margin-top:0;font-size:1.04rem;">同级年票里别只盯总金额</h3>
+          <p class="jcb-small jcb-muted">
+            本册收录了 <strong>{annual60.length}</strong> 档同样标着每月补发六十吉字节的年票。表面看价差似乎不大，真正拉开体感差距的是两处暗线：其一，有券码与无券码的弹性不同；其二，遇到节假日大文件下载时，月补额方案不允许提前借用下月库存，选前先自问“去年有没有哪个月突然超标”。
+          </p>
+        </article>
+
+        <article class="jcb-card">
+          <h3 style="margin-top:0;font-size:1.04rem;">百吉级月票为何最适合首试</h3>
+          <p class="jcb-small jcb-muted">
+            百至一百二十五吉字节区段共聚齐了 <strong>{entry100to125.length}</strong> 档月度方案。它刚好容得下全天候网页查阅、即时消息与少量高清课程回放，却不至于像大包那样带来沉重心理负担。花一个月把晚高峰与手机续航摸透，再决定续留或换挡，试错代价极低。
+          </p>
+        </article>
+
+        <article class="jcb-card">
+          <h3 style="margin-top:0;font-size:1.04rem;">应急备袋应遵循“宁小勿大”</h3>
+          <p class="jcb-small jcb-muted">
+            四篇末章收拢了 <strong>{onetimeSorted.length}</strong> 款无月度到期日的买断袋，跨越轻量袖珍袋到大容量长存袋。即便大袋折合单位花费更讨喜，买断的本质仍是防失联保险而非主力粮仓；把闲置资金压在一只极少动用的巨型备袋上，反倒失去了弹性避险的初衷。
+          </p>
+        </article>
+      </div>
+
+      <!-- Original Almanac Methodology Essay -->
+      <div class="jcb-card jcb-mb-3 jcb-prose">
+        <h2 style="font-size:1.22rem;">编者手记：拿到一份报价单时的四问自检</h2>
+        <p class="jcb-small"><strong>一问“我的月耗到底是波峰型还是平直型”：</strong>常年居家办公、每月用量上下浮动不超过两成的人，用年付补额最省心；反之若是学生党寒暑假两头高、平时低，或者商务差旅频繁，宁可选年度共用池或月度续期加一只小备袋，也不该硬背固定月限。</p>
+        <p class="jcb-small"><strong>二问“标出来的价钱是否掺杂了前提条件”：</strong>本册中各家原价与首列参考折后价已做显性区隔，遇到活动期变动时，服务商结算按钮旁显示的金额永远拥有最终决定权。任何时候看到远低于常态的夸张标语，不妨先排查它是否绑定了长年预付或高倍率限制。</p>
+        <p class="jcb-small"><strong>三问“手机电脑两端实际走了多少后台流量”：</strong>不少人误以为自己每月要耗掉三四百吉字节，装好分流规则观察两周后却发现大头其实只是系统更新或国内高清直播误入代理通道。先理顺本地直连规则，常常比直接升级套餐省钱得多。</p>
+        <p class="jcb-small jcb-mb-0"><strong>四问“万一线路短期波动我有没有退路”：</strong>无论账面单价多漂亮，把全部刚需压在同一张长票上总有被动时刻。花极小预算备一条不同协议栈或不同周期的副线，往往能换来一整年的安心体验。</p>
+      </div>
+
+      <!-- 6 Common Tariff Pitfalls -->
+      <div class="jcb-section-head jcb-mt-4">
+        <div>
+          <span class="jcb-section-kicker">卷二拾遗 · 账期防踩坑</span>
+          <h2>阅读套餐价格表时常遇的六则误判</h2>
+        </div>
+      </div>
+      <div class="jcb-grid-3 jcb-mb-3">
+        {pitfalls.map((pf) => (
+          <article class="jcb-card">
+            <span class="jcb-code">{pf.code}</span>
+            <h3 style="margin-top:8px;margin-bottom:6px;font-size:1.02rem;">{pf.title}</h3>
+            <p class="jcb-small jcb-muted jcb-mb-0">{pf.body}</p>
+          </article>
+        ))}
       </div>
 
       <p class="jcb-footnote">
-        口径提示：所有归档价格快照日期为 2026-12。仅环球梯按规则派生八折参考价并附划线原价，其余 19 家直接展示归档原价；最终成交金额请以服务商结算页为准。
+        重要提示：整页数字源自 2026-12 截面。只有名录首位环球梯显示八折参考折算及划线原价，其余十九家全部按原汁原味归档原价列出。任何实际订单请以目标服务商结算界面实显金额为准。
       </p>
-
-      <div class="jcb-card jcb-mt-4 jcb-prose">
-        <h2 style="font-size:1.22rem;">资费账簿横比守则与典型避坑点</h2>
-        <p class="jcb-small"><strong>不要把“标称单价低”直接画等号给“最省钱”：</strong>大流量月付往往拥有更低的单吉字节折算值，但若你每个月真实消耗还不到标称配额的三成，算下来每实际花掉一吉字节的真实支出反而比轻量档更贵。</p>
-        <p class="jcb-small"><strong>切勿混读两种年度账期：</strong>“年付重置”代表按月发新额度、过期作废，适合消耗节奏平稳的读者；“年付总量”则是整年共用一个水池，旺季多用淡季省着，两者的月均费用可以放在同一列比价，但绝不能把年度总量除以十二冒充月配额。</p>
-        <p class="jcb-small jcb-mb-0"><strong>先定应急策略再买买断包：</strong>一次性不限时买断包非常适合出差临时启用或当主力线路之外的备份口袋，通常不需要跟日常主力月付包死磕单价高低。</p>
-      </div>
     </div>
   </section>
 
@@ -163,35 +374,44 @@ const jsonLd = buildBreadcrumbSchema([
       var cycleSel = document.getElementById('pf-cycle');
       var kwInput = document.getElementById('pf-keyword');
       var sortSel = document.getElementById('pf-sort');
-      var tbody = document.getElementById('pf-tbody');
       var countEl = document.getElementById('pf-count');
-      if (!tbody) return;
-      var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+      var chapters = Array.prototype.slice.call(document.querySelectorAll('[data-pf-chapter]'));
 
       function apply() {
         var b = brandSel.value;
         var c = cycleSel.value;
         var kw = (kwInput.value || '').trim().toLowerCase();
         var s = sortSel.value;
+        var totalVis = 0;
 
-        var visible = 0;
-        var ordered = rows.slice().sort(function (a, z) {
-          if (s === 'price-asc') return Number(a.dataset.price) - Number(z.dataset.price);
-          if (s === 'unit-asc') return Number(a.dataset.unit) - Number(z.dataset.unit);
-          if (s === 'traffic-desc') return Number(z.dataset.traffic) - Number(a.dataset.traffic);
-          return Number(a.dataset.rank) - Number(z.dataset.rank) || Number(a.dataset.price) - Number(z.dataset.price);
+        chapters.forEach(function (sec) {
+          var chKey = sec.getAttribute('data-pf-chapter');
+          var tbody = sec.querySelector('tbody');
+          var chCount = sec.querySelector('[data-ch-count]');
+          var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+          var ordered = rows.slice().sort(function (a, z) {
+            if (s === 'price-asc') return Number(a.dataset.price) - Number(z.dataset.price);
+            if (s === 'unit-asc') return Number(a.dataset.unit) - Number(z.dataset.unit);
+            if (s === 'traffic-desc') return Number(z.dataset.traffic) - Number(a.dataset.traffic);
+            return Number(a.dataset.rank) - Number(z.dataset.rank) || Number(a.dataset.price) - Number(z.dataset.price);
+          });
+
+          var vis = 0;
+          var showChapter = !c || c === chKey;
+          ordered.forEach(function (tr) {
+            var ok = showChapter;
+            if (ok && b && tr.dataset.brand !== b) ok = false;
+            if (ok && kw && (tr.dataset.text || '').indexOf(kw) === -1) ok = false;
+            tr.style.display = ok ? '' : 'none';
+            if (ok) vis++;
+            tbody.appendChild(tr);
+          });
+          sec.style.display = showChapter && vis > 0 ? '' : 'none';
+          if (chCount) chCount.textContent = vis + ' 项可见';
+          totalVis += vis;
         });
 
-        ordered.forEach(function (tr) {
-          var ok = true;
-          if (b && tr.dataset.brand !== b) ok = false;
-          if (c && tr.dataset.cycle !== c) ok = false;
-          if (kw && (tr.dataset.text || '').indexOf(kw) === -1) ok = false;
-          tr.style.display = ok ? '' : 'none';
-          if (ok) visible++;
-          tbody.appendChild(tr);
-        });
-        if (countEl) countEl.textContent = String(visible);
+        if (countEl) countEl.textContent = String(totalVis);
       }
 
       brandSel.addEventListener('change', apply);
